@@ -118,6 +118,7 @@ void main() async {
   // jauh lebih lebar dari font asli sehingga uji tata letak jadi pesimistis.
   // Kalau tersedia, pakai font sistem agar ukuran teks realistis.
   var realisticFont = false;
+  const skipSystemFont = bool.fromEnvironment('NO_SYSTEM_FONT');
   const fontCandidates = [
     'C:/Windows/Fonts/segoeui.ttf',
     'C:/Windows/Fonts/arial.ttf',
@@ -125,6 +126,7 @@ void main() async {
     '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
   ];
   for (final path in fontCandidates) {
+    if (skipSystemFont) break;
     final file = File(path);
     if (!file.existsSync()) continue;
     final bytes = await file.readAsBytes();
