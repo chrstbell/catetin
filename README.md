@@ -8,6 +8,10 @@ Aplikasi Android pencatat pengeluaran bulanan: catat pemasukan & pengeluaran, at
 
 Data disimpan di **Supabase** (PostgreSQL + Auth + Edge Function) sehingga bisa dipakai lintas perangkat. Aplikasi memakai **Flutter**, dan APK dirilis otomatis lewat **GitHub Actions**.
 
+<p align="center">
+  <img src="docs/screenshot-login.png" width="300" alt="Layar masuk Duit Bulanan">
+</p>
+
 ## Fitur
 
 - **Catat transaksi** pengeluaran/pemasukan dengan kategori, tanggal, dan catatan.

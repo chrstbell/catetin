@@ -64,15 +64,19 @@ class SpendingHeroCard extends StatelessWidget {
                         size: 18,
                       ),
                       const SizedBox(width: 8),
-                      Text(
-                        'PENGELUARAN BULAN INI',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: Colors.white70,
-                          letterSpacing: 1.2,
-                          fontWeight: FontWeight.w600,
+                      Expanded(
+                        child: Text(
+                          'PENGELUARAN BULAN INI',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: Colors.white70,
+                            letterSpacing: 1.2,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
-                      const Spacer(),
+                      const SizedBox(width: 8),
                       if (delta != null)
                         _DeltaChip(delta: delta)
                       else

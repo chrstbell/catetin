@@ -16,8 +16,7 @@ class PendingStore {
   final SharedPreferences _prefs;
   final String? userId;
 
-  String? get _storageKey =>
-      userId == null ? null : '${storagePrefix}_$userId';
+  String? get _storageKey => userId == null ? null : '${storagePrefix}_$userId';
 
   List<Txn> loadAll() {
     final key = _storageKey;
