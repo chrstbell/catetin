@@ -74,6 +74,7 @@ class DashboardScreen extends ConsumerWidget {
                   onRetry: () => _refresh(ref, month),
                 ),
                 data: (summary) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     SpendingHeroCard(summary: summary, previous: previous),
                     const SizedBox(height: 16),

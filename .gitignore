@@ -52,6 +52,9 @@ app.*.map.json
 .idea/
 .vscode/
 
+# Referensi desain lokal (tidak ikut repo)
+Reff/
+
 # Secrets / konfigurasi lokal
 android/local.properties
 android/.gradle/

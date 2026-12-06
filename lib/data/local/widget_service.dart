@@ -7,8 +7,8 @@ import '../models/month_summary.dart';
 class WidgetService {
   const WidgetService._();
 
-  static const String androidProvider =
-      'com.duitbulanan.duit_bulanan.DuitWidgetProvider';
+  // home_widget menempelkan applicationId secara otomatis, jadi cukup nama kelas.
+  static const String androidProvider = 'DuitWidgetProvider';
 
   static const String keyMonth = 'duit_month';
   static const String keySpent = 'duit_spent';

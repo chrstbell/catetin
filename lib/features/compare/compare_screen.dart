@@ -275,8 +275,10 @@ class _SummaryBlock extends StatelessWidget {
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
-                    '${delta > 0 ? '+' : ''}${formatRupiah(delta)}'
-                    '${percent == null ? '' : ' (${formatPercent(percent.abs())})'}',
+                    formatSignedRupiah(delta) +
+                        (percent == null
+                            ? ''
+                            : ' (${formatPercent(percent.abs())})'),
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: delta > 0
                           ? theme.colorScheme.onErrorContainer

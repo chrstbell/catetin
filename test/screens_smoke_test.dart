@@ -11,6 +11,7 @@ import 'package:duit_bulanan/data/models/txn.dart';
 import 'package:duit_bulanan/features/categories/categories_screen.dart';
 import 'package:duit_bulanan/features/compare/compare_screen.dart';
 import 'package:duit_bulanan/features/dashboard/dashboard_screen.dart';
+import 'package:duit_bulanan/features/dashboard/widgets/category_breakdown_card.dart';
 import 'package:duit_bulanan/features/goals/goals_screen.dart';
 import 'package:duit_bulanan/features/transactions/transactions_screen.dart';
 import 'package:duit_bulanan/providers/app_providers.dart';
@@ -207,6 +208,8 @@ void main() async {
   testWidgets('dashboard tampil tanpa overflow', (tester) async {
     await pumpScreen(tester, const DashboardScreen());
     expect(find.text('Tren 6 bulan'), findsOneWidget);
+    final card = tester.getSize(find.byType(CategoryBreakdownCard));
+    expect(card.width, moreOrLessEquals(390 - 32, epsilon: 0.5));
     expect(tester.takeException(), isNull);
   });
 
