@@ -118,6 +118,18 @@ notifikasi push yang tidak aktif.
 Kalau `google-services.json` tidak ada, Gradle otomatis melewati plugin
 `com.google.gms.google-services` (lihat `android/app/build.gradle.kts`).
 
+Setelah file terpasang, build ulang APK dan login. Aplikasi akan meminta izin
+notifikasi (Android 13+), mengambil token FCM, lalu menyimpannya ke tabel
+`devices`. Untuk mengetes:
+
+1. Pastikan ada baris baru di **Table Editor → devices** setelah login.
+2. Catat pengeluaran bulan ini hingga melebihi total pengeluaran bulan lalu.
+3. Edge Function `notify-threshold` mengirim notifikasi sekali per bulan;
+   pengiriman tercatat di tabel `notification_log`.
+
+Untuk tes cepat tanpa mengubah data, buka **Firebase Console → Messaging**,
+pilih **Send test message**, lalu tempel token FCM dari tabel `devices`.
+
 ---
 
 ## Build lokal
