@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/app_theme.dart';
+
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
@@ -24,31 +26,45 @@ class EmptyState extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.symmetric(
         horizontal: 24,
-        vertical: compact ? 20 : 40,
+        vertical: compact ? 20 : 36,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: compact ? 52 : 64,
-            height: compact ? 52 : 64,
-            decoration: BoxDecoration(
-              color: theme.colorScheme.primaryContainer,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              icon,
-              color: theme.colorScheme.onPrimaryContainer,
-              size: compact ? 24 : 30,
-            ),
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                width: compact ? 58 : 74,
+                height: compact ? 58 : 74,
+                decoration: BoxDecoration(
+                  color: AppPalette.mintSoft,
+                  borderRadius: BorderRadius.circular(compact ? 20 : 26),
+                ),
+                child: Icon(
+                  icon,
+                  color: AppPalette.mintInk,
+                  size: compact ? 26 : 34,
+                ),
+              ),
+              Positioned(
+                right: -8,
+                top: -8,
+                child: Icon(
+                  Icons.auto_awesome_rounded,
+                  size: compact ? 16 : 20,
+                  color: AppPalette.lemon,
+                ),
+              ),
+            ],
           ),
-          SizedBox(height: compact ? 12 : 18),
+          SizedBox(height: compact ? 12 : 16),
           Text(
             title,
             textAlign: TextAlign.center,
             style: theme.textTheme.titleMedium,
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Text(
             message,
             textAlign: TextAlign.center,

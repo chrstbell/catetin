@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/app_theme.dart';
 import '../../core/month_utils.dart';
 import '../../data/models/category.dart';
 import '../../data/models/profile.dart';
@@ -47,7 +48,7 @@ class DashboardScreen extends ConsumerWidget {
           onRefresh: () => _refresh(ref, month),
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 120),
             children: [
               _GreetingHeader(profile: profile),
               const SizedBox(height: 16),
@@ -77,18 +78,18 @@ class DashboardScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     SpendingHeroCard(summary: summary, previous: previous),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 14),
                     SavingsGoalCard(
                       summary: summary,
                       onEdit: () => context.go('/goals'),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 14),
                     CategoryBreakdownCard(summary: summary),
                     if (trend.isNotEmpty) ...[
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 14),
                       TrendCard(months: trend),
                     ],
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 14),
                     _RecentTransactionsCard(
                       transactions: transactions,
                       categoryMap: categoryMap,
@@ -146,34 +147,63 @@ class _GreetingHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                greeting,
+                '$greeting ✨',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 1),
+              Text(
+                'Hai, $label',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.headlineSmall?.copyWith(fontSize: 27),
+              ),
+              Text(
+                'Mau catat apa hari ini?',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.headlineSmall,
-              ),
             ],
           ),
         ),
-        Container(
-          width: 46,
-          height: 46,
-          decoration: BoxDecoration(
-            color: theme.colorScheme.primaryContainer,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            initial,
-            style: theme.textTheme.titleLarge?.copyWith(
-              color: theme.colorScheme.onPrimaryContainer,
+        const SizedBox(width: 12),
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                color: AppPalette.coralSoft,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: Colors.white, width: 2),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                initial,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: AppPalette.coralDark,
+                  fontSize: 22,
+                ),
+              ),
             ),
-          ),
+            Positioned(
+              right: -2,
+              bottom: -2,
+              child: Container(
+                width: 16,
+                height: 16,
+                decoration: BoxDecoration(
+                  color: AppPalette.mint,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppPalette.cream, width: 2.4),
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -195,23 +225,45 @@ class _RecentTransactionsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final items = transactions.take(4).toList();
     return Card(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
         child: Column(
           children: [
-            SectionHeader(
-              title: 'Transaksi terakhir',
-              actionLabel: 'Lihat semua',
-              onAction: onSeeAll,
+            Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: AppPalette.skySoft,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.receipt_long_rounded,
+                    size: 20,
+                    color: AppPalette.sky,
+                  ),
+                ),
+                const SizedBox(width: 11),
+                Expanded(
+                  child: SectionHeader(
+                    title: 'Transaksi terakhir',
+                    actionLabel: 'Lihat semua',
+                    onAction: onSeeAll,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             if (items.isEmpty)
               const EmptyState(
                 icon: Icons.receipt_long_rounded,
                 title: 'Belum ada transaksi',
-                message: 'Tekan tombol Catat untuk mulai mencatat pengeluaran pertamamu.',
+                message:
+                    'Tekan tombol Catat untuk mulai mencatat pengeluaran pertamamu.',
                 compact: true,
               )
             else
@@ -223,6 +275,19 @@ class _RecentTransactionsCard extends StatelessWidget {
                       : categoryMap[txn.categoryId],
                   onTap: () => onTap(txn),
                 ),
+            if (items.isNotEmpty)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Text(
+                    '${transactions.length} transaksi bulan ini',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -242,26 +307,35 @@ class _PendingBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: theme.colorScheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(16),
+        color: AppPalette.lemonSoft,
+        borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
         children: [
-          Icon(
+          const Icon(
             Icons.cloud_off_rounded,
             size: 18,
-            color: theme.colorScheme.onSecondaryContainer,
+            color: AppPalette.lemonInk,
           ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               '$count transaksi menunggu koneksi.',
               style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSecondaryContainer,
+                color: AppPalette.lemonInk,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
-          TextButton(onPressed: onRetry, child: const Text('Kirim')),
+          TextButton(
+            onPressed: onRetry,
+            style: TextButton.styleFrom(
+              foregroundColor: AppPalette.lemonInk,
+              minimumSize: const Size(0, 34),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+            ),
+            child: const Text('Kirim'),
+          ),
         ],
       ),
     );
@@ -309,10 +383,18 @@ class _ErrorCard extends StatelessWidget {
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
-            Icon(
-              Icons.cloud_off_rounded,
-              size: 36,
-              color: theme.colorScheme.error,
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                color: AppPalette.coralSoft,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Icon(
+                Icons.cloud_off_rounded,
+                size: 26,
+                color: theme.colorScheme.error,
+              ),
             ),
             const SizedBox(height: 12),
             Text('Gagal memuat data', style: theme.textTheme.titleMedium),

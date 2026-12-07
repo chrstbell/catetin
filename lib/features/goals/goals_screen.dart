@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/app_theme.dart';
+import '../../core/category_icons.dart';
 import '../../core/formatters.dart';
 import '../../core/month_utils.dart';
 import '../../data/models/category.dart';
@@ -27,15 +29,44 @@ class GoalsScreen extends ConsumerWidget {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 120),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
           children: [
-            Text('Target & Budget', style: theme.textTheme.headlineSmall),
-            const SizedBox(height: 2),
-            Text(
-              'Tentukan arah uangmu tiap bulan. Bisa diubah kapan saja.',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
+            Row(
+              children: [
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    color: AppPalette.lemonSoft,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: const Icon(
+                    Icons.flag_rounded,
+                    color: AppPalette.lemonInk,
+                    size: 23,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Target & Budget',
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontSize: 25,
+                        ),
+                      ),
+                      Text(
+                        'Tentukan arah uangmu tiap bulan',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 14),
             const MonthHeader(),
@@ -84,93 +115,125 @@ class _GoalProgressCard extends StatelessWidget {
     final theme = Theme.of(context);
     final hasTarget = summary.savingsTarget > 0;
     final percent = summary.savingsProgress;
+    final surplus = summary.net >= 0;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Posisi bulan ini',
-                    style: theme.textTheme.titleMedium,
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(
+          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.55),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: surplus ? AppPalette.mintSoft : AppPalette.coralSoft,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  surplus
+                      ? Icons.trending_up_rounded
+                      : Icons.trending_down_rounded,
+                  size: 19,
+                  color: surplus ? AppPalette.mintInk : AppPalette.coralDark,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Posisi bulan ini',
+                  style: theme.textTheme.titleMedium,
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 11,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: surplus ? AppPalette.mintSoft : AppPalette.coralSoft,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  surplus ? 'Surplus' : 'Defisit',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: surplus
+                        ? AppPalette.mintInk
+                        : AppPalette.coralDark,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: summary.net >= 0
-                        ? const Color(0xFFDCFCE7)
-                        : theme.colorScheme.errorContainer,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    summary.net >= 0 ? 'Surplus' : 'Defisit',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: summary.net >= 0
-                          ? const Color(0xFF166534)
-                          : theme.colorScheme.onErrorContainer,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Text(
+            formatRupiah(summary.net),
+            style: theme.textTheme.headlineMedium?.copyWith(
+              fontSize: 32,
+              color: surplus
+                  ? theme.colorScheme.onSurface
+                  : theme.colorScheme.error,
             ),
+          ),
+          Text(
+            hasTarget
+                ? 'Tabungan aktual dari target ${formatRupiah(summary.savingsTarget)}'
+                : 'Tabungan aktual bulan ini',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          if (hasTarget) ...[
             const SizedBox(height: 12),
-            Text(
-              formatRupiah(summary.net),
-              style: theme.textTheme.headlineMedium?.copyWith(
-                color: summary.net >= 0
-                    ? theme.colorScheme.onSurface
-                    : theme.colorScheme.error,
+            ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: LinearProgressIndicator(
+                value: percent.clamp(0, 1).toDouble(),
+                minHeight: 10,
+                backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                color: AppPalette.mint,
               ),
             ),
+            const SizedBox(height: 6),
             Text(
-              hasTarget
-                  ? 'Tabungan aktual dari target ${formatRupiah(summary.savingsTarget)}'
-                  : 'Tabungan aktual bulan ini',
+              '${formatPercent(percent * 100)} dari target',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-            if (hasTarget) ...[
-              const SizedBox(height: 12),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(999),
-                child: LinearProgressIndicator(
-                  value: percent.clamp(0, 1).toDouble(),
-                  minHeight: 10,
-                  backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                  color: theme.colorScheme.primary,
-                ),
+          ],
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainerHighest.withValues(
+                alpha: 0.4,
               ),
-              const SizedBox(height: 6),
-              Text(
-                '${formatPercent(percent * 100)} dari target',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-            const SizedBox(height: 14),
-            Row(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Row(
               children: [
                 Expanded(
                   child: _Stat(
                     label: 'Pemasukan',
                     value: formatRupiah(summary.income),
+                    color: AppPalette.green,
                   ),
                 ),
                 Expanded(
                   child: _Stat(
                     label: 'Pengeluaran',
                     value: formatRupiah(summary.expense),
+                    color: AppPalette.coral,
                   ),
                 ),
                 if (summary.safeToSpend != null)
@@ -178,22 +241,28 @@ class _GoalProgressCard extends StatelessWidget {
                     child: _Stat(
                       label: 'Aman/hari',
                       value: formatRupiah(summary.safeToSpend!),
+                      color: AppPalette.sky,
                     ),
                   ),
               ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value});
+  const _Stat({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
 
   final String label;
   final String value;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -201,19 +270,33 @@ class _Stat extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: theme.textTheme.labelSmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
+        Row(
+          children: [
+            Container(
+              width: 6,
+              height: 6,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            ),
+            const SizedBox(width: 5),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 2),
         Text(
           value,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.labelLarge?.copyWith(
-            fontWeight: FontWeight.w700,
+          style: theme.textTheme.labelMedium?.copyWith(
+            fontWeight: FontWeight.w800,
           ),
         ),
       ],
@@ -306,6 +389,8 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
               decoration: const InputDecoration(
                 labelText: 'Target hemat',
                 prefixText: 'Rp ',
+                prefixIcon: Icon(Icons.savings_rounded, size: 20),
+                helperMaxLines: 2,
                 helperText:
                     'Pemasukan dikurangi pengeluaran minimal sebesar ini.',
               ),
@@ -321,21 +406,26 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
               decoration: const InputDecoration(
                 labelText: 'Budget pengeluaran',
                 prefixText: 'Rp ',
+                prefixIcon: Icon(
+                  Icons.account_balance_wallet_rounded,
+                  size: 20,
+                ),
                 helperText: 'Batas maksimal pengeluaran bulan ini.',
               ),
             ),
             const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,
-              child: FilledButton(
+              child: FilledButton.icon(
                 onPressed: _saving ? null : _save,
-                child: _saving
+                icon: _saving
                     ? const SizedBox(
-                        width: 20,
-                        height: 20,
+                        width: 18,
+                        height: 18,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Text('Simpan target'),
+                    : const Icon(Icons.check_rounded, size: 19),
+                label: const Text('Simpan target'),
               ),
             ),
           ],
@@ -380,13 +470,44 @@ class _CategoryBudgetsCard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SectionHeader(
-              title: 'Budget per kategori',
-              subtitle: totalBudget > 0
-                  ? '${formatRupiah(totalSpent)} dari ${formatRupiah(totalBudget)}'
-                  : 'Atur batas belanja tiap kategori.',
+            Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: AppPalette.lilacSoft,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.category_rounded,
+                    size: 19,
+                    color: AppPalette.lilac,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Budget per kategori',
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      Text(
+                        totalBudget > 0
+                            ? '${formatRupiah(totalSpent)} dari ${formatRupiah(totalBudget)}'
+                            : 'Atur batas belanja tiap kategori.',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             if (expenseCategories.isEmpty)
               Text(
                 'Belum ada kategori pengeluaran.',
@@ -424,6 +545,7 @@ class _CategoryBudgetsCard extends ConsumerWidget {
   ) async {
     await showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       builder: (context) => _BudgetEditorSheet(
@@ -459,50 +581,50 @@ class _BudgetRow extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surfaceContainerHighest.withValues(
+            alpha: 0.34,
+          ),
+          borderRadius: BorderRadius.circular(18),
+        ),
         child: Row(
           children: [
             CategoryAvatar(
               icon: category.icon,
               color: category.color,
-              size: 38,
+              size: 36,
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 11),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          category.name,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      Flexible(
-                        child: Text(
-                          amount > 0
-                              ? '${formatRupiah(spent)} / ${formatRupiah(amount)}'
-                              : 'Atur budget',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.right,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: over
-                                ? theme.colorScheme.error
-                                : theme.colorScheme.onSurfaceVariant,
-                            fontWeight: amount > 0
-                                ? FontWeight.w600
-                                : FontWeight.w400,
-                          ),
-                        ),
-                      ),
-                    ],
+                  Text(
+                    category.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    amount > 0
+                        ? '${formatRupiah(spent)} / ${formatRupiah(amount)}'
+                        : 'Atur budget',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: over
+                          ? theme.colorScheme.error
+                          : theme.colorScheme.onSurfaceVariant,
+                      fontWeight: amount > 0
+                          ? FontWeight.w700
+                          : FontWeight.w500,
+                    ),
                   ),
                   if (amount > 0) ...[
                     const SizedBox(height: 6),
@@ -511,16 +633,21 @@ class _BudgetRow extends StatelessWidget {
                       child: LinearProgressIndicator(
                         value: progress,
                         minHeight: 6,
-                        backgroundColor:
-                            theme.colorScheme.surfaceContainerHighest,
+                        backgroundColor: theme.colorScheme.surface,
                         color: over
                             ? theme.colorScheme.error
-                            : theme.colorScheme.primary,
+                            : colorFromHex(category.color),
                       ),
                     ),
                   ],
                 ],
               ),
+            ),
+            const SizedBox(width: 4),
+            Icon(
+              Icons.chevron_right_rounded,
+              size: 18,
+              color: theme.colorScheme.onSurfaceVariant,
             ),
           ],
         ),
@@ -639,19 +766,37 @@ class _BudgetEditorSheetState extends ConsumerState<_BudgetEditorSheet> {
               ),
             ),
           ),
-          const SizedBox(height: 16),
-          Text(
-            'Budget ${widget.category.name}',
-            style: theme.textTheme.titleLarge,
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              CategoryAvatar(
+                icon: widget.category.icon,
+                color: widget.category.color,
+                size: 44,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Budget ${widget.category.name}',
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontSize: 20,
+                      ),
+                    ),
+                    Text(
+                      formatMonth(widget.month),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 4),
-          Text(
-            formatMonth(widget.month),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
           TextField(
             controller: _controller,
             autofocus: true,

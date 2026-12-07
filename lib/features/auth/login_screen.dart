@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/app_theme.dart';
 import '../../data/notifications/push_service.dart';
 import '../../providers/app_providers.dart';
+import '../../shared/widgets/blob_mascot.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -22,6 +24,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _loading = false;
   String? _error;
   String? _info;
+
+  @override
+  void initState() {
+    super.initState();
+    for (final controller in [
+      _nameController,
+      _emailController,
+      _passwordController,
+    ]) {
+      controller.addListener(_clearErrorOnEdit);
+    }
+  }
+
+  void _clearErrorOnEdit() {
+    if (_error != null) setState(() => _error = null);
+  }
 
   @override
   void dispose() {
@@ -110,228 +128,317 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF061F1A), Color(0xFF0B4A3C), Color(0xFF0E7C66)],
+      body: Stack(
+        children: [
+          const Positioned(
+            top: -54,
+            right: -46,
+            child: _SoftCircle(size: 190, color: AppPalette.lemonSoft),
           ),
-        ),
-        child: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              return SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: constraints.maxHeight - 56,
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Center(
-                        child: Container(
-                          width: 74,
-                          height: 74,
+          const Positioned(
+            top: 130,
+            left: -54,
+            child: _SoftCircle(size: 132, color: AppPalette.mintSoft),
+          ),
+          const Positioned(
+            top: 66,
+            right: 64,
+            child: Icon(
+              Icons.auto_awesome_rounded,
+              color: AppPalette.lemon,
+              size: 22,
+            ),
+          ),
+          SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(22, 20, 22, 24),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight - 44,
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _Header(isRegister: _isRegister),
+                        const SizedBox(height: 26),
+                        Container(
+                          padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(24),
+                            color: theme.colorScheme.surface,
+                            borderRadius: BorderRadius.circular(30),
                             border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.2),
-                            ),
-                          ),
-                          child: const Icon(
-                            Icons.account_balance_wallet_rounded,
-                            color: Colors.white,
-                            size: 36,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      Text(
-                        'Duit Bulanan',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.displaySmall?.copyWith(
-                          color: Colors.white,
-                          fontSize: 40,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Uang rapi, bulan terkendali.',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          color: Colors.white.withValues(alpha: 0.7),
-                        ),
-                      ),
-                      const SizedBox(height: 32),
-                      Container(
-                        padding: const EdgeInsets.all(22),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.surface,
-                          borderRadius: BorderRadius.circular(28),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.18),
-                              blurRadius: 30,
-                              offset: const Offset(0, 16),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Text(
-                              _isRegister ? 'Buat akun' : 'Masuk',
-                              style: theme.textTheme.headlineSmall,
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              _isRegister
-                                  ? 'Satu akun untuk semua perangkatmu.'
-                                  : 'Lanjutkan mencatat dan membandingkan.',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
+                              color: theme.colorScheme.outlineVariant.withValues(
+                                alpha: 0.5,
                               ),
                             ),
-                            const SizedBox(height: 20),
-                            if (_isRegister) ...[
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppPalette.ink.withValues(alpha: 0.06),
+                                blurRadius: 28,
+                                offset: const Offset(0, 14),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                _isRegister
+                                    ? 'Buat akun baru'
+                                    : 'Hai, selamat datang!',
+                                style: theme.textTheme.titleLarge,
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                _isRegister
+                                    ? 'Satu akun untuk semua perangkatmu.'
+                                    : 'Masuk untuk lanjut mencatat.',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                              const SizedBox(height: 18),
+                              if (_isRegister) ...[
+                                TextField(
+                                  controller: _nameController,
+                                  textCapitalization: TextCapitalization.words,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Nama panggilan',
+                                    prefixIcon: Icon(
+                                      Icons.face_rounded,
+                                      size: 20,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 11),
+                              ],
                               TextField(
-                                controller: _nameController,
-                                textCapitalization: TextCapitalization.words,
+                                controller: _emailController,
+                                keyboardType: TextInputType.emailAddress,
+                                autocorrect: false,
                                 decoration: const InputDecoration(
-                                  labelText: 'Nama panggilan',
+                                  labelText: 'Email',
                                   prefixIcon: Icon(
-                                    Icons.person_outline_rounded,
+                                    Icons.mail_outline_rounded,
+                                    size: 20,
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 12),
-                            ],
-                            TextField(
-                              controller: _emailController,
-                              keyboardType: TextInputType.emailAddress,
-                              autocorrect: false,
-                              decoration: const InputDecoration(
-                                labelText: 'Email',
-                                prefixIcon: Icon(Icons.mail_outline_rounded),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            TextField(
-                              controller: _passwordController,
-                              obscureText: _obscure,
-                              decoration: InputDecoration(
-                                labelText: 'Password',
-                                prefixIcon: const Icon(
-                                  Icons.lock_outline_rounded,
-                                ),
-                                suffixIcon: IconButton(
-                                  onPressed: () =>
-                                      setState(() => _obscure = !_obscure),
-                                  icon: Icon(
-                                    _obscure
-                                        ? Icons.visibility_outlined
-                                        : Icons.visibility_off_outlined,
+                              const SizedBox(height: 11),
+                              TextField(
+                                controller: _passwordController,
+                                obscureText: _obscure,
+                                decoration: InputDecoration(
+                                  labelText: 'Password',
+                                  prefixIcon: const Icon(
+                                    Icons.lock_outline_rounded,
+                                    size: 20,
+                                  ),
+                                  suffixIcon: IconButton(
+                                    onPressed: () =>
+                                        setState(() => _obscure = !_obscure),
+                                    icon: Icon(
+                                      _obscure
+                                          ? Icons.visibility_outlined
+                                          : Icons.visibility_off_outlined,
+                                      size: 20,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                            if (_error != null) ...[
-                              const SizedBox(height: 14),
-                              _MessageBox(
-                                message: _error!,
-                                color: theme.colorScheme.errorContainer,
-                                textColor: theme.colorScheme.onErrorContainer,
-                                icon: Icons.error_outline_rounded,
-                              ),
-                            ],
-                            if (_info != null) ...[
-                              const SizedBox(height: 14),
-                              _MessageBox(
-                                message: _info!,
-                                color: theme.colorScheme.primaryContainer,
-                                textColor: theme.colorScheme.onPrimaryContainer,
-                                icon: Icons.mark_email_read_outlined,
-                              ),
-                            ],
-                            const SizedBox(height: 18),
-                            FilledButton(
-                              onPressed: _loading ? null : _submit,
-                              child: _loading
-                                  ? const SizedBox(
-                                      width: 22,
-                                      height: 22,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: Colors.white,
-                                      ),
-                                    )
-                                  : Text(_isRegister ? 'Daftar' : 'Masuk'),
-                            ),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  _isRegister
-                                      ? 'Sudah punya akun?'
-                                      : 'Belum punya akun?',
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                                TextButton(
-                                  onPressed: _loading
-                                      ? null
-                                      : () {
-                                          setState(() {
-                                            _isRegister = !_isRegister;
-                                            _error = null;
-                                            _info = null;
-                                          });
-                                        },
-                                  child: Text(_isRegister ? 'Masuk' : 'Daftar'),
+                              if (_error != null) ...[
+                                const SizedBox(height: 12),
+                                _MessageBox(
+                                  message: _error!,
+                                  color: AppPalette.coralSoft,
+                                  textColor: AppPalette.coralDark,
+                                  icon: Icons.error_outline_rounded,
                                 ),
                               ],
-                            ),
-                            if (!_isRegister)
-                              TextButton(
-                                onPressed: _loading ? null : _resetPassword,
-                                child: const Text('Lupa password?'),
+                              if (_info != null) ...[
+                                const SizedBox(height: 12),
+                                _MessageBox(
+                                  message: _info!,
+                                  color: AppPalette.mintSoft,
+                                  textColor: AppPalette.mintInk,
+                                  icon: Icons.mark_email_read_outlined,
+                                ),
+                              ],
+                              const SizedBox(height: 16),
+                              FilledButton(
+                                onPressed: _loading ? null : _submit,
+                                child: _loading
+                                    ? SizedBox(
+                                        width: 22,
+                                        height: 22,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.4,
+                                          color: theme.colorScheme.onPrimary,
+                                        ),
+                                      )
+                                    : Text(_isRegister ? 'Daftar' : 'Masuk'),
                               ),
+                              const SizedBox(height: 4),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    _isRegister
+                                        ? 'Sudah punya akun?'
+                                        : 'Belum punya akun?',
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                  TextButton(
+                                    onPressed: _loading
+                                        ? null
+                                        : () {
+                                            setState(() {
+                                              _isRegister = !_isRegister;
+                                              _error = null;
+                                              _info = null;
+                                            });
+                                          },
+                                    style: TextButton.styleFrom(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 7,
+                                      ),
+                                      minimumSize: const Size(0, 36),
+                                      tapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
+                                    ),
+                                    child: Text(
+                                      _isRegister ? 'Masuk' : 'Daftar',
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              if (!_isRegister)
+                                Center(
+                                  child: TextButton(
+                                    onPressed: _loading ? null : _resetPassword,
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: theme
+                                          .colorScheme
+                                          .onSurfaceVariant,
+                                      minimumSize: const Size(0, 34),
+                                      tapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
+                                    ),
+                                    child: const Text(
+                                      'Lupa password?',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.lock_rounded,
+                              size: 13,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                'Data tersimpan aman di database pribadimu.',
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
                           ],
                         ),
-                      ),
-                      const SizedBox(height: 20),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.lock_rounded,
-                            size: 14,
-                            color: Colors.white.withValues(alpha: 0.6),
-                          ),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              'Data tersimpan aman di database pribadimu.',
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: Colors.white.withValues(alpha: 0.6),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.isRegister});
+
+  final bool isRegister;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      children: [
+        Stack(
+          alignment: Alignment.center,
+          children: [
+            Container(
+              width: 112,
+              height: 112,
+              decoration: const BoxDecoration(
+                color: AppPalette.mintSoft,
+                shape: BoxShape.circle,
+              ),
+            ),
+            const BlobMascot(size: 100),
+          ],
+        ),
+        const SizedBox(height: 14),
+        Text.rich(
+          TextSpan(
+            children: [
+              const TextSpan(text: 'Duit '),
+              TextSpan(
+                text: 'Bulanan',
+                style: TextStyle(color: theme.colorScheme.primary),
+              ),
+            ],
+          ),
+          textAlign: TextAlign.center,
+          style: theme.textTheme.displaySmall?.copyWith(fontSize: 36),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          isRegister
+              ? 'Mulai langkah kecil yang rapi.'
+              : 'Uang rapi, bulan terkendali.',
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
-      ),
+      ],
+    );
+  }
+}
+
+class _SoftCircle extends StatelessWidget {
+  const _SoftCircle({required this.size, required this.color});
+
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 }
@@ -355,7 +462,7 @@ class _MessageBox extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -366,7 +473,7 @@ class _MessageBox extends StatelessWidget {
             child: Text(
               message,
               style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: textColor),
+                  ?.copyWith(color: textColor, fontWeight: FontWeight.w600),
             ),
           ),
         ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/app_theme.dart';
 import '../../../core/formatters.dart';
 import '../../../core/month_utils.dart';
 import '../../../data/models/month_summary.dart';
@@ -20,7 +21,7 @@ class TrendCard extends StatelessWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -33,17 +34,28 @@ class TrendCard extends StatelessWidget {
                   ),
                 ),
                 if (maxExpense > 0)
-                  Text(
-                    'Tertinggi ${formatCompactRupiah(maxExpense)}',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppPalette.lilacSoft,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      'Max ${formatCompactRupiah(maxExpense)}',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: AppPalette.lilac,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
               ],
             ),
             const SizedBox(height: 18),
             SizedBox(
-              height: 132,
+              height: 150,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -81,8 +93,8 @@ class _TrendBar extends StatelessWidget {
     final theme = Theme.of(context);
     final ratio = maxExpense <= 0 ? 0.0 : month.expense / maxExpense;
     final height = month.expense <= 0
-        ? 6.0
-        : 12 + (ratio.clamp(0, 1).toDouble() * 74);
+        ? 8.0
+        : 14 + (ratio.clamp(0, 1).toDouble() * 76);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -104,27 +116,34 @@ class _TrendBar extends StatelessWidget {
                   color: highlighted
                       ? theme.colorScheme.primary
                       : theme.colorScheme.onSurfaceVariant,
-                  fontWeight: highlighted ? FontWeight.w700 : FontWeight.w500,
+                  fontWeight: highlighted ? FontWeight.w800 : FontWeight.w600,
                 ),
               ),
             ),
           Container(
-            height: height,
+            height: 94,
             width: double.infinity,
+            alignment: Alignment.bottomCenter,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              gradient: LinearGradient(
-                begin: Alignment.bottomCenter,
-                end: Alignment.topCenter,
-                colors: highlighted
-                    ? [
-                        theme.colorScheme.primary,
-                        theme.colorScheme.primary.withValues(alpha: 0.6),
-                      ]
-                    : [
-                        theme.colorScheme.primary.withValues(alpha: 0.28),
-                        theme.colorScheme.primary.withValues(alpha: 0.16),
-                      ],
+              color: AppPalette.creamDeep.withValues(alpha: 0.5),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            padding: const EdgeInsets.all(3),
+            child: Container(
+              height: height,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(9),
+                gradient: LinearGradient(
+                  begin: Alignment.bottomCenter,
+                  end: Alignment.topCenter,
+                  colors: highlighted
+                      ? const [AppPalette.coral, Color(0xFFFF9A83)]
+                      : [
+                          AppPalette.coral.withValues(alpha: 0.55),
+                          AppPalette.coral.withValues(alpha: 0.28),
+                        ],
+                ),
               ),
             ),
           ),
@@ -136,7 +155,7 @@ class _TrendBar extends StatelessWidget {
               color: highlighted
                   ? theme.colorScheme.primary
                   : theme.colorScheme.onSurfaceVariant,
-              fontWeight: highlighted ? FontWeight.w700 : FontWeight.w500,
+              fontWeight: highlighted ? FontWeight.w800 : FontWeight.w600,
             ),
           ),
         ],

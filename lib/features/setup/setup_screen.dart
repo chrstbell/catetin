@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_theme.dart';
+import '../../shared/widgets/blob_mascot.dart';
 
 /// Ditampilkan kalau aplikasi di-build tanpa kredensial Supabase.
 class SetupRequiredApp extends StatelessWidget {
@@ -39,18 +40,19 @@ class _SetupBody extends StatelessWidget {
           children: [
             const SizedBox(height: 24),
             Center(
-              child: Container(
-                width: 72,
-                height: 72,
-                decoration: BoxDecoration(
-                  color: scheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(22),
-                ),
-                child: Icon(
-                  Icons.settings_suggest_rounded,
-                  size: 34,
-                  color: scheme.onPrimaryContainer,
-                ),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Container(
+                    width: 104,
+                    height: 104,
+                    decoration: const BoxDecoration(
+                      color: AppPalette.mintSoft,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const BlobMascot(size: 92),
+                ],
               ),
             ),
             const SizedBox(height: 20),

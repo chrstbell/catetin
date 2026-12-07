@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/app_theme.dart';
 import '../../data/models/category.dart';
 import '../../providers/app_providers.dart';
 import '../../shared/widgets/category_avatar.dart';
@@ -29,7 +30,39 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
     final archived = categories.where((c) => c.isArchived).toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Kategori')),
+      appBar: AppBar(
+        titleSpacing: 18,
+        title: Row(
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: AppPalette.skySoft,
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: const Icon(
+                Icons.category_rounded,
+                color: AppPalette.sky,
+                size: 21,
+              ),
+            ),
+            const SizedBox(width: 11),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Kategori', style: theme.textTheme.titleLarge),
+                Text(
+                  _type == 'expense' ? 'Pengeluaran' : 'Pemasukan',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => showCategoryEditor(context, initialType: _type),
         icon: const Icon(Icons.add_rounded),
@@ -38,7 +71,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
       body: SafeArea(
         top: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
           children: [
             SegmentedButton<String>(
               segments: const [
@@ -74,6 +107,36 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                 onAction: () => ref.invalidate(categoriesProvider),
               )
             else ...[
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppPalette.lemonSoft,
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      Icons.info_outline_rounded,
+                      size: 18,
+                      color: AppPalette.lemonInk,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Kategori tidak dihapus permanen agar riwayat transaksi '
+                        'tetap utuh. Gunakan arsip untuk menyembunyikannya dari '
+                        'pilihan baru.',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: AppPalette.lemonInk,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
               if (active.isEmpty)
                 const EmptyState(
                   icon: Icons.category_rounded,
@@ -108,11 +171,21 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                 ),
               if (archived.isNotEmpty) ...[
                 const SizedBox(height: 18),
-                Text(
-                  'Diarsipkan',
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.archive_rounded,
+                      size: 16,
+                      color: AppPalette.inkSoft,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Diarsipkan',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 8),
                 Card(
@@ -145,37 +218,6 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                   ),
                 ),
               ],
-              const SizedBox(height: 18),
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest.withValues(
-                    alpha: 0.4,
-                  ),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(
-                      Icons.info_outline_rounded,
-                      size: 18,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Kategori tidak dihapus permanen agar riwayat transaksi '
-                        'tetap utuh. Gunakan arsip untuk menyembunyikannya dari '
-                        'pilihan baru.',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
             ],
           ],
         ),

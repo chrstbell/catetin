@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/app_theme.dart';
 import '../../../core/formatters.dart';
 import '../../../data/models/month_summary.dart';
 
@@ -16,38 +17,40 @@ class SavingsGoalCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final hasGoal = summary.savingsTarget > 0 || summary.spendingBudget > 0;
+    final hasSavings = summary.savingsTarget > 0;
+    final hasBudget = summary.spendingBudget > 0;
 
-    return Card(
-      child: Padding(
+    if (!hasSavings && !hasBudget) {
+      return Container(
         padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface,
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(
+            color: theme.colorScheme.outlineVariant.withValues(alpha: 0.55),
+          ),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(9),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    Icons.savings_rounded,
-                    size: 20,
-                    color: theme.colorScheme.onPrimaryContainer,
-                  ),
+                const _IconBubble(
+                  icon: Icons.savings_rounded,
+                  background: AppPalette.mintSoft,
+                  foreground: AppPalette.mintInk,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Target hemat', style: theme.textTheme.titleMedium),
                       Text(
-                        hasGoal
-                            ? 'Tabungan bulan ini'
-                            : 'Belum diatur untuk bulan ini',
+                        'Target hemat',
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      Text(
+                        'Belum diatur untuk bulan ini',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
@@ -62,176 +65,241 @@ class SavingsGoalCard extends StatelessWidget {
                 ),
               ],
             ),
-            if (!hasGoal) ...[
-              const SizedBox(height: 12),
-              Text(
-                'Tetapkan target tabungan dan batas pengeluaran supaya '
-                'uangmu punya arah yang jelas.',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
+            const SizedBox(height: 10),
+            Text(
+              'Tetapkan target tabungan dan batas pengeluaran supaya uangmu '
+              'punya arah yang jelas.',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
               ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.tonal(
-                  onPressed: onEdit,
-                  child: const Text('Atur target sekarang'),
-                ),
-              ),
-            ] else ...[
-              if (summary.savingsTarget > 0) ...[
-                const SizedBox(height: 16),
-                _AmountRow(
-                  label: 'Tersimpan',
-                  value: formatRupiah(summary.net),
-                  secondary: 'dari ${formatRupiah(summary.savingsTarget)}',
-                ),
-                const SizedBox(height: 8),
-                _ProgressBar(
-                  value: summary.savingsProgress.clamp(0, 1).toDouble(),
-                  color: theme.colorScheme.primary,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  '${formatPercent(summary.savingsProgress * 100)} dari target',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-              if (summary.spendingBudget > 0) ...[
-                const SizedBox(height: 16),
-                _AmountRow(
-                  label: 'Budget pengeluaran',
-                  value: formatRupiah(summary.expense),
-                  secondary: 'dari ${formatRupiah(summary.spendingBudget)}',
-                ),
-                const SizedBox(height: 8),
-                _ProgressBar(
-                  value: (summary.budgetProgress ?? 0).clamp(0, 1).toDouble(),
-                  color:
-                      summary.spendingBudget > 0 &&
-                          summary.expense > summary.spendingBudget
-                      ? theme.colorScheme.error
-                      : const Color(0xFFE5A33B),
-                ),
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        summary.budgetRemaining >= 0
-                            ? 'Sisa ${formatRupiah(summary.budgetRemaining)}'
-                            : 'Lewat ${formatRupiah(-summary.budgetRemaining)}',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: summary.budgetRemaining >= 0
-                              ? theme.colorScheme.onSurfaceVariant
-                              : theme.colorScheme.error,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    if (summary.safeToSpend != null)
-                      Text(
-                        'Aman ${formatRupiah(summary.safeToSpend!)}/hari',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                  ],
-                ),
-              ],
-              if (summary.savingsTarget <= 0 && summary.spendingBudget > 0) ...[
-                const SizedBox(height: 12),
-                Text(
-                  'Tambahkan target tabungan supaya progress hemat ikut terhitung.',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ],
+            ),
+            const SizedBox(height: 12),
+            FilledButton.tonal(
+              onPressed: onEdit,
+              child: const Text('Atur target sekarang'),
+            ),
           ],
         ),
-      ),
+      );
+    }
+
+    final tiles = <Widget>[
+      if (hasSavings)
+        _GoalTile(
+          icon: Icons.savings_rounded,
+          background: AppPalette.mintSoft,
+          foreground: AppPalette.mintInk,
+          accent: AppPalette.mint,
+          label: 'Target hemat',
+          value: formatRupiah(summary.net),
+          caption: 'dari ${formatRupiah(summary.savingsTarget)}',
+          progress: summary.savingsProgress.clamp(0, 1).toDouble(),
+          footerLeft: '${formatPercent(summary.savingsProgress * 100)} target',
+          footerRight: summary.net >= summary.savingsTarget
+              ? 'Lebih ${formatRupiah(summary.net - summary.savingsTarget)}'
+              : 'Kurang ${formatRupiah(summary.savingsTarget - summary.net)}',
+          onTap: onEdit,
+        ),
+      if (hasBudget)
+        _GoalTile(
+          icon: Icons.account_balance_wallet_rounded,
+          background: AppPalette.lemonSoft,
+          foreground: AppPalette.lemonInk,
+          accent: summary.expense > summary.spendingBudget
+              ? AppPalette.danger
+              : AppPalette.coral,
+          label: 'Budget',
+          value: formatRupiah(summary.expense),
+          caption: 'dari ${formatRupiah(summary.spendingBudget)}',
+          progress: (summary.budgetProgress ?? 0).clamp(0, 1).toDouble(),
+          footerLeft: summary.budgetRemaining >= 0
+              ? 'Sisa ${formatRupiah(summary.budgetRemaining)}'
+              : 'Lewat ${formatRupiah(-summary.budgetRemaining)}',
+          footerRight: summary.safeToSpend != null
+              ? '${formatRupiah(summary.safeToSpend!)}/hari'
+              : 'Bulan ini',
+          onTap: onEdit,
+        ),
+    ];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final stack = tiles.length == 1 || constraints.maxWidth < 340;
+        if (stack) {
+          return Column(
+            children: [
+              for (var i = 0; i < tiles.length; i++) ...[
+                tiles[i],
+                if (i != tiles.length - 1) const SizedBox(height: 12),
+              ],
+            ],
+          );
+        }
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: tiles[0]),
+              const SizedBox(width: 12),
+              Expanded(child: tiles[1]),
+            ],
+          ),
+        );
+      },
     );
   }
 }
 
-class _AmountRow extends StatelessWidget {
-  const _AmountRow({
+class _GoalTile extends StatelessWidget {
+  const _GoalTile({
+    required this.icon,
+    required this.background,
+    required this.foreground,
+    required this.accent,
     required this.label,
     required this.value,
-    required this.secondary,
+    required this.caption,
+    required this.progress,
+    required this.footerLeft,
+    required this.footerRight,
+    required this.onTap,
   });
 
+  final IconData icon;
+  final Color background;
+  final Color foreground;
+  final Color accent;
   final String label;
   final String value;
-  final String secondary;
+  final String caption;
+  final double progress;
+  final String footerLeft;
+  final String footerRight;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Expanded(
-              child: Text(
-                value,
+    return Material(
+      color: background,
+      borderRadius: BorderRadius.circular(26),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(26),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 15, 16, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.65),
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: Icon(icon, size: 18, color: foreground),
+                  ),
+                  const Spacer(),
+                  Icon(
+                    Icons.edit_rounded,
+                    size: 15,
+                    color: foreground.withValues(alpha: 0.7),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleSmall?.copyWith(
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: foreground.withValues(alpha: 0.9),
                   fontWeight: FontWeight.w700,
                 ),
               ),
-            ),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                secondary,
+              const SizedBox(height: 2),
+              Text(
+                value,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.right,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: foreground,
+                  fontSize: 19,
+                  height: 1.1,
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: 2),
+              Text(
+                caption,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: foreground.withValues(alpha: 0.72),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 12),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(999),
+                child: LinearProgressIndicator(
+                  value: progress,
+                  minHeight: 8,
+                  backgroundColor: Colors.white.withValues(alpha: 0.65),
+                  color: accent,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                footerLeft,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: foreground,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 1),
+              Text(
+                footerRight,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: foreground.withValues(alpha: 0.72),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
         ),
-      ],
+      ),
     );
   }
 }
 
-class _ProgressBar extends StatelessWidget {
-  const _ProgressBar({required this.value, required this.color});
+class _IconBubble extends StatelessWidget {
+  const _IconBubble({
+    required this.icon,
+    required this.background,
+    required this.foreground,
+  });
 
-  final double value;
-  final Color color;
+  final IconData icon;
+  final Color background;
+  final Color foreground;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(999),
-      child: LinearProgressIndicator(
-        value: value,
-        minHeight: 9,
-        backgroundColor: theme.colorScheme.surfaceContainerHighest,
-        color: color,
+    return Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(14),
       ),
+      child: Icon(icon, color: foreground, size: 22),
     );
   }
 }

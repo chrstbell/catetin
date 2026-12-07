@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/app_theme.dart';
 import '../../core/formatters.dart';
 import '../../core/month_utils.dart';
 import '../../providers/app_providers.dart';
@@ -26,24 +27,24 @@ class MonthHeader extends ConsumerWidget {
 
     return Container(
       margin: margin,
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(
-          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
+          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.45),
         ),
       ),
       child: Row(
         children: [
-          IconButton(
+          _ArrowButton(
+            icon: Icons.chevron_left_rounded,
             tooltip: 'Bulan sebelumnya',
-            onPressed: () => ref.read(selectedMonthProvider.notifier).shift(-1),
-            icon: const Icon(Icons.chevron_left_rounded),
+            onTap: () => ref.read(selectedMonthProvider.notifier).shift(-1),
           ),
           Expanded(
             child: InkWell(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               onTap: () async {
                 final picked = await showMonthPicker(
                   context,
@@ -55,31 +56,82 @@ class MonthHeader extends ConsumerWidget {
                 }
               },
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
+                padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(
-                      Icons.calendar_month_rounded,
-                      size: 18,
-                      color: theme.colorScheme.primary,
+                    Container(
+                      width: 30,
+                      height: 30,
+                      decoration: BoxDecoration(
+                        color: AppPalette.coralSoft,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(
+                        Icons.calendar_month_rounded,
+                        size: 17,
+                        color: AppPalette.coral,
+                      ),
                     ),
-                    const SizedBox(width: 8),
-                    Text(
-                      formatMonth(month),
-                      style: theme.textTheme.titleMedium,
+                    const SizedBox(width: 9),
+                    Flexible(
+                      child: Text(
+                        formatMonth(month),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium,
+                      ),
                     ),
                   ],
                 ),
               ),
             ),
           ),
-          IconButton(
+          _ArrowButton(
+            icon: Icons.chevron_right_rounded,
             tooltip: 'Bulan berikutnya',
-            onPressed: () => ref.read(selectedMonthProvider.notifier).shift(1),
-            icon: const Icon(Icons.chevron_right_rounded),
+            onTap: () => ref.read(selectedMonthProvider.notifier).shift(1),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ArrowButton extends StatelessWidget {
+  const _ArrowButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surfaceContainerHighest.withValues(
+              alpha: 0.55,
+            ),
+            borderRadius: BorderRadius.circular(13),
+          ),
+          child: Icon(
+            icon,
+            size: 22,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
       ),
     );
   }

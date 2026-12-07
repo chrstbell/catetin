@@ -22,7 +22,7 @@
             android:layout_weight="1"
             android:fontFamily="sans-serif-medium"
             android:text="Duit Bulanan"
-            android:textColor="#D1FAE5"
+            android:textColor="#F26457"
             android:textSize="12sp" />
 
         <TextView
@@ -31,7 +31,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-medium"
             android:text="Bulan ini"
-            android:textColor="#A7F3D0"
+            android:textColor="#7D7167"
             android:textSize="12sp" />
     </LinearLayout>
 
@@ -40,7 +40,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="9dp"
         android:text="Pengeluaran"
-        android:textColor="#A7F3D0"
+        android:textColor="#7D7167"
         android:textSize="11sp" />
 
     <TextView
@@ -50,7 +50,7 @@
         android:fontFamily="sans-serif-black"
         android:maxLines="1"
         android:text="Rp 0"
-        android:textColor="#FFFFFF"
+        android:textColor="#241E1A"
         android:textSize="29sp" />
 
     <LinearLayout
@@ -63,7 +63,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Masuk "
-            android:textColor="#A7F3D0"
+            android:textColor="#7D7167"
             android:textSize="11sp" />
 
         <TextView
@@ -72,7 +72,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-medium"
             android:text="Rp 0"
-            android:textColor="#ECFDF5"
+            android:textColor="#1D6B55"
             android:textSize="11sp" />
     </LinearLayout>
 
@@ -84,8 +84,8 @@
         android:layout_marginTop="10dp"
         android:max="100"
         android:progress="0"
-        android:progressBackgroundTint="#33FFFFFF"
-        android:progressTint="#6EE7B7" />
+        android:progressBackgroundTint="#EEDFCD"
+        android:progressTint="#F26457" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -102,7 +102,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:text="Budget belum diatur"
-            android:textColor="#A7F3D0"
+            android:textColor="#7D7167"
             android:textSize="11sp" />
 
         <TextView
@@ -111,7 +111,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-medium"
             android:text="Target: -"
-            android:textColor="#ECFDF5"
+            android:textColor="#241E1A"
             android:textSize="11sp" />
     </LinearLayout>
 </LinearLayout>

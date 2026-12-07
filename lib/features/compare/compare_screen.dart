@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/app_theme.dart';
 import '../../core/formatters.dart';
 import '../../core/month_utils.dart';
 import '../../data/models/month_summary.dart';
 import '../../providers/app_providers.dart';
 import '../../shared/widgets/category_avatar.dart';
 import '../../shared/widgets/section_header.dart';
-import '../transactions/transaction_editor_sheet.dart';
 
 class CompareScreen extends ConsumerStatefulWidget {
   const CompareScreen({super.key});
@@ -67,48 +67,81 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
         .toList();
 
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => showTransactionEditor(context),
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('Catat'),
-      ),
       body: SafeArea(
         bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
-              child: Text('Bandingkan', style: theme.textTheme.headlineSmall),
-            ),
-            const SizedBox(height: 2),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Text(
-                'Pilih bulan sebanyak yang kamu mau, minimal dua.',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
+              padding: const EdgeInsets.fromLTRB(18, 16, 18, 0),
+              child: Row(
+                children: [
+                  Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      color: AppPalette.lilacSoft,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: const Icon(
+                      Icons.compare_arrows_rounded,
+                      color: AppPalette.lilac,
+                      size: 23,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Bandingkan',
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            fontSize: 25,
+                          ),
+                        ),
+                        Text(
+                          'Pilih bulan sebanyak yang kamu mau',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 14),
             Card(
               margin: const EdgeInsets.symmetric(horizontal: 16),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
-                        Expanded(
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppPalette.lilacSoft,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
                           child: Text(
-                            'Bulan yang dibandingkan',
-                            style: theme.textTheme.titleSmall,
+                            '${_selected.length} dipilih',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: AppPalette.lilac,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
                         ),
+                        const Spacer(),
                         Text(
-                          '${_selected.length} dipilih',
+                          'Minimal 2 bulan',
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
@@ -116,27 +149,36 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
                       ],
                     ),
                     const SizedBox(height: 10),
-                    SizedBox(
-                      height: 40,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: options.length,
-                        separatorBuilder: (_, _) => const SizedBox(width: 8),
-                        itemBuilder: (context, index) {
-                          final month = options[index];
-                          final selected = _selected.any(
-                            (item) => isSameMonth(item, month),
-                          );
-                          return FilterChip(
-                            selected: selected,
-                            showCheckmark: true,
-                            label: Text(
-                              '${formatMonthShort(month)} ${(month.year % 100).toString().padLeft(2, '0')}',
-                            ),
-                            tooltip: formatMonth(month),
-                            onSelected: (_) => _toggleMonth(month),
-                          );
-                        },
+                    ShaderMask(
+                      blendMode: BlendMode.dstIn,
+                      shaderCallback: (bounds) => const LinearGradient(
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                        colors: [Colors.white, Colors.white, Colors.transparent],
+                        stops: [0, 0.9, 1],
+                      ).createShader(bounds),
+                      child: SizedBox(
+                        height: 40,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: options.length,
+                          separatorBuilder: (_, _) => const SizedBox(width: 8),
+                          itemBuilder: (context, index) {
+                            final month = options[index];
+                            final selected = _selected.any(
+                              (item) => isSameMonth(item, month),
+                            );
+                            return FilterChip(
+                              selected: selected,
+                              showCheckmark: true,
+                              label: Text(
+                                '${formatMonthShort(month)} ${(month.year % 100).toString().padLeft(2, '0')}',
+                              ),
+                              tooltip: formatMonth(month),
+                              onSelected: (_) => _toggleMonth(month),
+                            );
+                          },
+                        ),
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -178,7 +220,7 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
                   : isLoading
                   ? const Center(child: CircularProgressIndicator())
                   : ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                       children: [
                         _SummaryCard(summaries: summaries),
                         const SizedBox(height: 16),
@@ -249,7 +291,7 @@ class _SummaryBlock extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -265,13 +307,13 @@ class _SummaryBlock extends StatelessWidget {
               if (delta != null)
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
+                    horizontal: 9,
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
                     color: delta > 0
-                        ? theme.colorScheme.errorContainer
-                        : const Color(0xFFDCFCE7),
+                        ? AppPalette.coralSoft
+                        : AppPalette.mintSoft,
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
@@ -281,9 +323,9 @@ class _SummaryBlock extends StatelessWidget {
                             : ' (${formatPercent(percent.abs())})'),
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: delta > 0
-                          ? theme.colorScheme.onErrorContainer
-                          : const Color(0xFF166534),
-                      fontWeight: FontWeight.w700,
+                          ? AppPalette.coralDark
+                          : AppPalette.mintInk,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                 ),
@@ -377,7 +419,7 @@ class _ExpenseBars extends StatelessWidget {
               Row(
                 children: [
                   SizedBox(
-                    width: 64,
+                    width: 42,
                     child: Text(
                       formatMonthShort(summary.month),
                       style: theme.textTheme.labelMedium,
@@ -386,16 +428,25 @@ class _ExpenseBars extends StatelessWidget {
                   Expanded(
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(999),
-                      child: LinearProgressIndicator(
-                        value: maxExpense <= 0
-                            ? 0
-                            : (summary.expense / maxExpense)
-                                  .clamp(0, 1)
-                                  .toDouble(),
-                        minHeight: 14,
-                        backgroundColor:
-                            theme.colorScheme.surfaceContainerHighest,
-                        color: theme.colorScheme.primary,
+                      child: Container(
+                        height: 14,
+                        color: theme.colorScheme.surfaceContainerHighest,
+                        alignment: Alignment.centerLeft,
+                        child: FractionallySizedBox(
+                          widthFactor: maxExpense <= 0
+                              ? 0
+                              : (summary.expense / maxExpense)
+                                    .clamp(0.02, 1)
+                                    .toDouble(),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(999),
+                              gradient: const LinearGradient(
+                                colors: [AppPalette.coral, Color(0xFFFF9A83)],
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -406,7 +457,7 @@ class _ExpenseBars extends StatelessWidget {
                       formatCompactRupiah(summary.expense),
                       textAlign: TextAlign.right,
                       style: theme.textTheme.labelSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -572,8 +623,8 @@ class _CategoryTable extends StatelessWidget {
     final delta =
         (row.amounts[summaries.last.month] ?? 0) -
         (row.amounts[summaries.first.month] ?? 0);
-    if (delta > 0) return Theme.of(context).colorScheme.error;
-    if (delta < 0) return const Color(0xFF16A34A);
+    if (delta > 0) return AppPalette.coralDark;
+    if (delta < 0) return AppPalette.green;
     return Theme.of(context).colorScheme.onSurfaceVariant;
   }
 
@@ -637,11 +688,20 @@ class _InsightCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(
-                  Icons.lightbulb_rounded,
-                  color: theme.colorScheme.secondary,
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: AppPalette.lemonSoft,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.lightbulb_rounded,
+                    color: AppPalette.lemonInk,
+                    size: 19,
+                  ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 10),
                 Text('Yang bisa kamu baca', style: theme.textTheme.titleMedium),
               ],
             ),

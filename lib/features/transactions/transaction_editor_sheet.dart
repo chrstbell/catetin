@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/app_theme.dart';
 import '../../core/category_icons.dart';
 import '../../core/formatters.dart';
 import '../../core/month_utils.dart';
 import '../../data/models/category.dart';
 import '../../data/models/txn.dart';
 import '../../providers/app_providers.dart';
+import '../../shared/widgets/category_avatar.dart';
 import '../../shared/widgets/confirm_dialog.dart';
 
 Future<Txn?> showTransactionEditor(
@@ -17,6 +19,7 @@ Future<Txn?> showTransactionEditor(
 }) {
   return showModalBottomSheet<Txn>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
     builder: (context) =>
@@ -173,6 +176,10 @@ class _TransactionEditorSheetState
       if (current.isNotEmpty) categories.add(current.first);
     }
 
+    final isIncome = _type == 'income';
+    final accent = isIncome ? AppPalette.mintInk : AppPalette.coralDark;
+    final accentSoft = isIncome ? AppPalette.mintSoft : AppPalette.coralSoft;
+
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: ConstrainedBox(
@@ -195,6 +202,20 @@ class _TransactionEditorSheetState
               padding: const EdgeInsets.fromLTRB(20, 12, 12, 4),
               child: Row(
                 children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: accentSoft,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Icon(
+                      _isEditing ? Icons.edit_rounded : Icons.add_rounded,
+                      color: accent,
+                      size: 21,
+                    ),
+                  ),
+                  const SizedBox(width: 11),
                   Expanded(
                     child: Text(
                       _isEditing ? 'Ubah transaksi' : 'Catat transaksi',
@@ -210,60 +231,71 @@ class _TransactionEditorSheetState
             ),
             Flexible(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SegmentedButton<String>(
-                      segments: const [
-                        ButtonSegment(
-                          value: 'expense',
-                          label: Text('Pengeluaran'),
-                          icon: Icon(Icons.arrow_upward_rounded),
-                        ),
-                        ButtonSegment(
-                          value: 'income',
-                          label: Text('Pemasukan'),
-                          icon: Icon(Icons.arrow_downward_rounded),
-                        ),
-                      ],
-                      selected: {_type},
-                      showSelectedIcon: false,
-                      onSelectionChanged: (selection) {
+                    _TypeSwitch(
+                      value: _type,
+                      onChanged: (value) {
                         setState(() {
-                          _type = selection.first;
+                          _type = value;
                           _categoryId = null;
                         });
                       },
                     ),
                     const SizedBox(height: 18),
-                    Text(
-                      'Nominal',
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+                      decoration: BoxDecoration(
+                        color: accentSoft,
+                        borderRadius: BorderRadius.circular(22),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            isIncome ? 'Nominal masuk' : 'Nominal keluar',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: accent.withValues(alpha: 0.85),
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          TextField(
+                            controller: _amountController,
+                            autofocus: !_isEditing,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              const RupiahInputFormatter(),
+                            ],
+                            style: theme.textTheme.displaySmall?.copyWith(
+                              fontSize: 34,
+                              color: accent,
+                            ),
+                            decoration: InputDecoration(
+                              filled: false,
+                              contentPadding: const EdgeInsets.symmetric(
+                                vertical: 4,
+                              ),
+                              prefixText: 'Rp ',
+                              prefixStyle: theme.textTheme.headlineSmall
+                                  ?.copyWith(
+                                    color: accent.withValues(alpha: 0.7),
+                                  ),
+                              hintText: '0',
+                              hintStyle: TextStyle(
+                                color: accent.withValues(alpha: 0.4),
+                              ),
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: _amountController,
-                      autofocus: !_isEditing,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                        const RupiahInputFormatter(),
-                      ],
-                      style: theme.textTheme.displaySmall?.copyWith(
-                        fontSize: 36,
-                      ),
-                      decoration: InputDecoration(
-                        prefixText: 'Rp ',
-                        prefixStyle: theme.textTheme.headlineSmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                        hintText: '0',
-                      ),
-                    ),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 20),
                     Text(
                       'Kategori',
                       style: theme.textTheme.labelLarge?.copyWith(
@@ -296,23 +328,20 @@ class _TransactionEditorSheetState
                         runSpacing: 8,
                         children: [
                           for (final category in categories)
-                            ChoiceChip(
+                            _CategoryPill(
+                              category: category,
                               selected: _categoryId == category.id,
-                              onSelected: (value) {
+                              onTap: () {
                                 setState(() {
-                                  _categoryId = value ? category.id : null;
+                                  _categoryId = _categoryId == category.id
+                                      ? null
+                                      : category.id;
                                 });
                               },
-                              avatar: Icon(
-                                iconForCategory(category.icon),
-                                size: 18,
-                                color: colorFromHex(category.color),
-                              ),
-                              label: Text(category.name),
                             ),
                         ],
                       ),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 20),
                     Text(
                       'Tanggal',
                       style: theme.textTheme.labelLarge?.copyWith(
@@ -321,26 +350,40 @@ class _TransactionEditorSheetState
                     ),
                     const SizedBox(height: 8),
                     InkWell(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(18),
                       onTap: _pickDate,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 16,
-                          vertical: 16,
+                          vertical: 14,
                         ),
                         decoration: BoxDecoration(
                           color: theme.colorScheme.surfaceContainerHighest
                               .withValues(alpha: 0.45),
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(18),
                         ),
                         child: Row(
                           children: [
-                            Icon(
-                              Icons.event_rounded,
-                              color: theme.colorScheme.primary,
+                            Container(
+                              width: 32,
+                              height: 32,
+                              decoration: BoxDecoration(
+                                color: AppPalette.lemonSoft,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Icon(
+                                Icons.event_rounded,
+                                color: AppPalette.lemonInk,
+                                size: 17,
+                              ),
                             ),
-                            const SizedBox(width: 12),
-                            Text(formatDate(_occurredOn)),
+                            const SizedBox(width: 11),
+                            Text(
+                              formatDate(_occurredOn),
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                             const Spacer(),
                             Icon(
                               Icons.chevron_right_rounded,
@@ -350,7 +393,7 @@ class _TransactionEditorSheetState
                         ),
                       ),
                     ),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 20),
                     TextField(
                       controller: _noteController,
                       maxLines: 2,
@@ -367,7 +410,7 @@ class _TransactionEditorSheetState
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color: theme.colorScheme.errorContainer,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(14),
                         ),
                         child: Text(
                           _error!,
@@ -428,5 +471,161 @@ class _TransactionEditorSheetState
     if (picked != null) {
       setState(() => _occurredOn = dateOnly(picked));
     }
+  }
+}
+
+class _TypeSwitch extends StatelessWidget {
+  const _TypeSwitch({required this.value, required this.onChanged});
+
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(5),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(
+          alpha: 0.55,
+        ),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: _SwitchButton(
+              label: 'Pengeluaran',
+              icon: Icons.arrow_upward_rounded,
+              selected: value == 'expense',
+              color: AppPalette.coral,
+              onTap: () => onChanged('expense'),
+            ),
+          ),
+          const SizedBox(width: 4),
+          Expanded(
+            child: _SwitchButton(
+              label: 'Pemasukan',
+              icon: Icons.arrow_downward_rounded,
+              selected: value == 'income',
+              color: AppPalette.mint,
+              onTap: () => onChanged('income'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SwitchButton extends StatelessWidget {
+  const _SwitchButton({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.color,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return InkWell(
+      borderRadius: BorderRadius.circular(999),
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(vertical: 11),
+        decoration: BoxDecoration(
+          color: selected ? Colors.white : Colors.transparent,
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 16,
+              color: selected ? color : theme.colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: selected ? color : theme.colorScheme.onSurfaceVariant,
+                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CategoryPill extends StatelessWidget {
+  const _CategoryPill({
+    required this.category,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final Category category;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final tint = colorFromHex(category.color);
+    return InkWell(
+      borderRadius: BorderRadius.circular(999),
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        padding: const EdgeInsets.fromLTRB(6, 6, 14, 6),
+        decoration: BoxDecoration(
+          color: selected
+              ? tint.withValues(alpha: 0.18)
+              : theme.colorScheme.surfaceContainerHighest.withValues(
+                  alpha: 0.45,
+                ),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+            color: selected
+                ? tint
+                : theme.colorScheme.outlineVariant.withValues(alpha: 0.45),
+            width: selected ? 1.6 : 1,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CategoryAvatar(
+              icon: category.icon,
+              color: category.color,
+              size: 28,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              category.name,
+              style: theme.textTheme.labelLarge?.copyWith(
+                fontSize: 13,
+                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+              ),
+            ),
+            if (selected) ...[
+              const SizedBox(width: 5),
+              Icon(Icons.check_circle_rounded, size: 15, color: tint),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 }

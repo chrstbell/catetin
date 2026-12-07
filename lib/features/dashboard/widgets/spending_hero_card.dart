@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/app_theme.dart';
 import '../../../core/formatters.dart';
 import '../../../data/models/month_summary.dart';
 
@@ -12,67 +13,67 @@ class SpendingHeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final ink = theme.colorScheme.onPrimary;
     final delta = _deltaPercent();
     final hasIncome = summary.income > 0;
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(28),
-      child: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF082F28), Color(0xFF0E7C66), Color(0xFF189C80)],
-          ),
-        ),
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.primary,
+        borderRadius: BorderRadius.circular(30),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(30),
         child: Stack(
           children: [
             Positioned(
-              right: -36,
-              top: -48,
+              right: -46,
+              top: -56,
               child: Container(
-                width: 160,
-                height: 160,
+                width: 168,
+                height: 168,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.white.withValues(alpha: 0.06),
+                  color: ink.withValues(alpha: 0.09),
                 ),
               ),
             ),
             Positioned(
-              right: 36,
-              bottom: -60,
+              right: 22,
+              top: 64,
+              child: Icon(
+                Icons.auto_awesome_rounded,
+                size: 18,
+                color: ink.withValues(alpha: 0.55),
+              ),
+            ),
+            Positioned(
+              left: -38,
+              bottom: -52,
               child: Container(
-                width: 120,
-                height: 120,
+                width: 140,
+                height: 140,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.white.withValues(alpha: 0.05),
+                  color: ink.withValues(alpha: 0.06),
                 ),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(22),
+              padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      const Icon(
-                        Icons.account_balance_wallet_rounded,
-                        color: Colors.white70,
-                        size: 18,
-                      ),
-                      const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'PENGELUARAN BULAN INI',
+                          'Pengeluaran bulan ini',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: Colors.white70,
-                            letterSpacing: 1.2,
-                            fontWeight: FontWeight.w600,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: ink.withValues(alpha: 0.82),
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
@@ -80,23 +81,29 @@ class SpendingHeroCard extends StatelessWidget {
                       if (delta != null)
                         _DeltaChip(delta: delta)
                       else
-                        Text(
-                          formatMonthShort(summary.month),
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: Colors.white70,
+                        _SoftPill(
+                          child: Text(
+                            formatMonthShort(summary.month),
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: ink,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 12),
                   Text(
                     formatRupiah(summary.expense),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.displaySmall?.copyWith(
-                      color: Colors.white,
-                      fontSize: 38,
+                      color: ink,
+                      fontSize: 40,
+                      height: 1,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 6),
                   Text(
                     delta == null
                         ? 'Belum ada pembanding bulan lalu'
@@ -104,41 +111,47 @@ class SpendingHeroCard extends StatelessWidget {
                         ? '${formatPercent(delta.abs())} lebih tinggi dari bulan lalu'
                         : '${formatPercent(delta.abs())} lebih hemat dari bulan lalu',
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.72),
+                      color: ink.withValues(alpha: 0.8),
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 18),
                   Container(
-                    height: 1,
-                    color: Colors.white.withValues(alpha: 0.16),
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _HeroStat(
-                          label: 'Pemasukan',
-                          value: hasIncome
-                              ? formatRupiah(summary.income)
-                              : 'Belum dicatat',
-                          icon: Icons.south_west_rounded,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: ink.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: _HeroStat(
+                            label: 'Pemasukan',
+                            value: hasIncome
+                                ? formatRupiah(summary.income)
+                                : 'Belum ada',
+                            icon: Icons.south_west_rounded,
+                          ),
                         ),
-                      ),
-                      Container(
-                        width: 1,
-                        height: 34,
-                        color: Colors.white.withValues(alpha: 0.16),
-                      ),
-                      Expanded(
-                        child: _HeroStat(
-                          label: 'Selisih',
-                          value: hasIncome
-                              ? formatSignedRupiah(summary.net)
-                              : formatRupiah(-summary.expense),
-                          icon: Icons.balance_rounded,
+                        Container(
+                          width: 1,
+                          height: 32,
+                          color: ink.withValues(alpha: 0.22),
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: _HeroStat(
+                            label: 'Selisih',
+                            value: hasIncome
+                                ? formatSignedRupiah(summary.net)
+                                : formatRupiah(-summary.expense),
+                            icon: Icons.balance_rounded,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -156,6 +169,26 @@ class SpendingHeroCard extends StatelessWidget {
   }
 }
 
+class _SoftPill extends StatelessWidget {
+  const _SoftPill({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: Theme.of(
+          context,
+        ).colorScheme.onPrimary.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: child,
+    );
+  }
+}
+
 class _DeltaChip extends StatelessWidget {
   const _DeltaChip({required this.delta});
 
@@ -164,6 +197,7 @@ class _DeltaChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final ink = theme.colorScheme.onPrimary;
     final positive = delta > 0;
     final neutral = delta.abs() < 0.05;
     final icon = neutral
@@ -171,17 +205,13 @@ class _DeltaChip extends StatelessWidget {
         : positive
         ? Icons.trending_up_rounded
         : Icons.trending_down_rounded;
-    final color = neutral
-        ? Colors.white
+    final isDark = theme.brightness == Brightness.dark;
+    final color = neutral || isDark
+        ? ink
         : positive
-        ? const Color(0xFFFFC46B)
-        : const Color(0xFF8AF0C7);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(999),
-      ),
+        ? AppPalette.lemon
+        : AppPalette.mintSoft;
+    return _SoftPill(
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -190,8 +220,8 @@ class _DeltaChip extends StatelessWidget {
           Text(
             neutral ? 'sama' : formatPercent(delta.abs()),
             style: theme.textTheme.labelSmall?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w700,
+              color: ink,
+              fontWeight: FontWeight.w800,
             ),
           ),
         ],
@@ -214,29 +244,35 @@ class _HeroStat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final ink = theme.colorScheme.onPrimary;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            Icon(icon, size: 14, color: Colors.white70),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: Colors.white70,
+            Icon(icon, size: 13, color: ink.withValues(alpha: 0.75)),
+            const SizedBox(width: 5),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: ink.withValues(alpha: 0.78),
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 3),
         Text(
           value,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: theme.textTheme.titleSmall?.copyWith(
-            color: Colors.white,
-            fontWeight: FontWeight.w700,
+            color: ink,
+            fontWeight: FontWeight.w800,
           ),
         ),
       ],

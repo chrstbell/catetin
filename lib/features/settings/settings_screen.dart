@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../../core/app_theme.dart';
 import '../../data/local/widget_service.dart';
 import '../../data/models/profile.dart';
 import '../../data/notifications/push_service.dart';
@@ -26,8 +27,44 @@ class SettingsScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 120),
           children: [
-            Text('Lainnya', style: theme.textTheme.headlineSmall),
-            const SizedBox(height: 14),
+            Row(
+              children: [
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    color: AppPalette.pinkSoft,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: const Icon(
+                    Icons.tune_rounded,
+                    color: AppPalette.pink,
+                    size: 23,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Lainnya',
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontSize: 25,
+                        ),
+                      ),
+                      Text(
+                        'Atur aplikasi sesuai seleramu',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
             _ProfileCard(
               profile: profile,
               onEdit: () => _editName(context, ref, profile),
@@ -38,15 +75,23 @@ class SettingsScreen extends ConsumerWidget {
               child: Column(
                 children: [
                   ListTile(
-                    leading: const Icon(Icons.palette_outlined),
+                    leading: const _TileIcon(
+                      icon: Icons.palette_rounded,
+                      background: AppPalette.lilacSoft,
+                      foreground: AppPalette.lilac,
+                    ),
                     title: const Text('Tema'),
                     subtitle: Text(_themeLabel(themeMode)),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => _pickTheme(context, ref, themeMode),
                   ),
-                  const Divider(height: 1, indent: 56),
+                  const Divider(height: 1, indent: 68),
                   SwitchListTile(
-                    secondary: const Icon(Icons.notifications_active_outlined),
+                    secondary: const _TileIcon(
+                      icon: Icons.notifications_active_rounded,
+                      background: AppPalette.lemonSoft,
+                      foreground: AppPalette.lemonInk,
+                    ),
                     title: const Text('Notifikasi'),
                     subtitle: Text(
                       PushService.firebaseReady
@@ -60,9 +105,13 @@ class SettingsScreen extends ConsumerWidget {
                               .setEnabled(value)
                         : null,
                   ),
-                  const Divider(height: 1, indent: 56),
+                  const Divider(height: 1, indent: 68),
                   ListTile(
-                    leading: const Icon(Icons.widgets_outlined),
+                    leading: const _TileIcon(
+                      icon: Icons.widgets_rounded,
+                      background: AppPalette.skySoft,
+                      foreground: AppPalette.sky,
+                    ),
                     title: const Text('Widget homescreen'),
                     subtitle: const Text(
                       'Total pengeluaran & target hemat bulan ini.',
@@ -79,7 +128,11 @@ class SettingsScreen extends ConsumerWidget {
               child: Column(
                 children: [
                   ListTile(
-                    leading: const Icon(Icons.category_outlined),
+                    leading: const _TileIcon(
+                      icon: Icons.category_rounded,
+                      background: AppPalette.coralSoft,
+                      foreground: AppPalette.coral,
+                    ),
                     title: const Text('Kategori'),
                     subtitle: const Text(
                       'Tambah, ubah, atau arsipkan kategori.',
@@ -87,9 +140,13 @@ class SettingsScreen extends ConsumerWidget {
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => context.push('/categories'),
                   ),
-                  const Divider(height: 1, indent: 56),
+                  const Divider(height: 1, indent: 68),
                   ListTile(
-                    leading: const Icon(Icons.flag_outlined),
+                    leading: const _TileIcon(
+                      icon: Icons.flag_rounded,
+                      background: AppPalette.mintSoft,
+                      foreground: AppPalette.mintInk,
+                    ),
                     title: const Text('Target & budget'),
                     subtitle: const Text(
                       'Atur target hemat dan batas belanja.',
@@ -106,7 +163,11 @@ class SettingsScreen extends ConsumerWidget {
               child: Column(
                 children: [
                   ListTile(
-                    leading: const Icon(Icons.info_outline_rounded),
+                    leading: const _TileIcon(
+                      icon: Icons.info_rounded,
+                      background: AppPalette.coralSoft,
+                      foreground: AppPalette.coral,
+                    ),
                     title: const Text('Duit Bulanan'),
                     subtitle: const Text(
                       'Pencatat pengeluaran bulanan dengan pembanding antar bulan.',
@@ -121,9 +182,13 @@ class SettingsScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  const Divider(height: 1, indent: 56),
+                  const Divider(height: 1, indent: 68),
                   const ListTile(
-                    leading: Icon(Icons.storage_rounded),
+                    leading: _TileIcon(
+                      icon: Icons.storage_rounded,
+                      background: AppPalette.mintSoft,
+                      foreground: AppPalette.mintInk,
+                    ),
                     title: Text('Penyimpanan'),
                     subtitle: Text('Supabase · data terisolasi per pengguna'),
                   ),
@@ -170,6 +235,7 @@ class SettingsScreen extends ConsumerWidget {
   ) async {
     final selected = await showModalBottomSheet<ThemeMode>(
       context: context,
+      useRootNavigator: true,
       useSafeArea: true,
       builder: (context) => SafeArea(
         child: RadioGroup<ThemeMode>(
@@ -309,20 +375,43 @@ class _ProfileCard extends StatelessWidget {
         padding: const EdgeInsets.all(18),
         child: Row(
           children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primaryContainer,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                initial,
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  color: theme.colorScheme.onPrimaryContainer,
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  width: 58,
+                  height: 58,
+                  decoration: BoxDecoration(
+                    color: AppPalette.coralSoft,
+                    borderRadius: BorderRadius.circular(19),
+                    border: Border.all(color: Colors.white, width: 2),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    initial,
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      color: AppPalette.coralDark,
+                      fontSize: 24,
+                    ),
+                  ),
                 ),
-              ),
+                Positioned(
+                  right: -2,
+                  bottom: -2,
+                  child: Container(
+                    width: 17,
+                    height: 17,
+                    decoration: BoxDecoration(
+                      color: AppPalette.mint,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: theme.colorScheme.surface,
+                        width: 2.4,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -368,15 +457,52 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-      child: Text(
-        label.toUpperCase(),
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: theme.colorScheme.onSurfaceVariant,
-          letterSpacing: 1.1,
-          fontWeight: FontWeight.w700,
-        ),
+      padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
+      child: Row(
+        children: [
+          Container(
+            width: 5,
+            height: 5,
+            decoration: const BoxDecoration(
+              color: AppPalette.coral,
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 7),
+          Text(
+            label,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
       ),
+    );
+  }
+}
+
+class _TileIcon extends StatelessWidget {
+  const _TileIcon({
+    required this.icon,
+    required this.background,
+    required this.foreground,
+  });
+
+  final IconData icon;
+  final Color background;
+  final Color foreground;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(13),
+      ),
+      child: Icon(icon, color: foreground, size: 20),
     );
   }
 }

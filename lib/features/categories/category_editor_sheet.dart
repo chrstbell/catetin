@@ -13,6 +13,7 @@ Future<Category?> showCategoryEditor(
 }) {
   return showModalBottomSheet<Category>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
     builder: (context) =>
@@ -135,6 +136,20 @@ class _CategoryEditorSheetState extends ConsumerState<CategoryEditorSheet> {
               padding: const EdgeInsets.fromLTRB(20, 12, 12, 4),
               child: Row(
                 children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: colorFromHex(_color).withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Icon(
+                      iconForCategory(_icon),
+                      color: colorFromHex(_color),
+                      size: 21,
+                    ),
+                  ),
+                  const SizedBox(width: 11),
                   Expanded(
                     child: Text(
                       _isEditing ? 'Ubah kategori' : 'Kategori baru',
@@ -154,19 +169,28 @@ class _CategoryEditorSheetState extends ConsumerState<CategoryEditorSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        CategoryAvatar(icon: _icon, color: _color, size: 52),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Text(
-                            _nameController.text.trim().isEmpty
-                                ? 'Nama kategori'
-                                : _nameController.text.trim(),
-                            style: theme.textTheme.titleMedium,
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: colorFromHex(_color).withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(22),
+                      ),
+                      child: Row(
+                        children: [
+                          CategoryAvatar(icon: _icon, color: _color, size: 52),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Text(
+                              _nameController.text.trim().isEmpty
+                                  ? 'Nama kategori'
+                                  : _nameController.text.trim(),
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontSize: 18,
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 18),
                     TextField(

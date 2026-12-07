@@ -10,6 +10,7 @@ Future<DateTime?> showMonthPicker(
 }) {
   return showModalBottomSheet<DateTime>(
     context: context,
+    useRootNavigator: true,
     useSafeArea: true,
     isScrollControlled: true,
     builder: (context) {
