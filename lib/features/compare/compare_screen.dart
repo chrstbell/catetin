@@ -312,7 +312,7 @@ class _SummaryBlock extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: delta > 0
-                        ? AppPalette.coralSoft
+                        ? AppPalette.peachSoft
                         : AppPalette.mintSoft,
                     borderRadius: BorderRadius.circular(999),
                   ),
@@ -323,9 +323,9 @@ class _SummaryBlock extends StatelessWidget {
                             : ' (${formatPercent(percent.abs())})'),
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: delta > 0
-                          ? AppPalette.coralDark
+                          ? AppPalette.peachInk
                           : AppPalette.mintInk,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -442,7 +442,7 @@ class _ExpenseBars extends StatelessWidget {
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(999),
                               gradient: const LinearGradient(
-                                colors: [AppPalette.coral, Color(0xFFFF9A83)],
+                                colors: AppPalette.blueGradient,
                               ),
                             ),
                           ),
@@ -481,6 +481,7 @@ class _CategoryTable extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final rows = _buildRows();
+    final showDelta = summaries.length > 2;
 
     return Card(
       child: Padding(
@@ -490,7 +491,9 @@ class _CategoryTable extends StatelessWidget {
           children: [
             SectionHeader(
               title: 'Rincian per kategori',
-              subtitle: 'Geser ke samping untuk melihat semua bulan',
+              subtitle: showDelta
+                  ? 'Geser ke samping untuk melihat semua bulan'
+                  : 'Bandingkan pengeluaran tiap kategori.',
             ),
             const SizedBox(height: 12),
             if (rows.isEmpty)
@@ -517,7 +520,8 @@ class _CategoryTable extends StatelessWidget {
                         label: Text(formatMonthShort(summary.month)),
                         numeric: true,
                       ),
-                    const DataColumn(label: Text('Δ'), numeric: true),
+                    if (showDelta)
+                      const DataColumn(label: Text('Δ'), numeric: true),
                   ],
                   rows: [
                     for (final row in rows)
@@ -552,18 +556,19 @@ class _CategoryTable extends StatelessWidget {
                                 style: _cellStyle(context, row, summary),
                               ),
                             ),
-                          DataCell(
-                            Text(
-                              _deltaText(
-                                row.amounts[summaries.first.month] ?? 0,
-                                row.amounts[summaries.last.month] ?? 0,
-                              ),
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: _deltaColor(context, row),
-                                fontWeight: FontWeight.w700,
+                          if (showDelta)
+                            DataCell(
+                              Text(
+                                _deltaText(
+                                  row.amounts[summaries.first.month] ?? 0,
+                                  row.amounts[summaries.last.month] ?? 0,
+                                ),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: _deltaColor(context, row),
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
-                          ),
                         ],
                       ),
                   ],
@@ -623,8 +628,8 @@ class _CategoryTable extends StatelessWidget {
     final delta =
         (row.amounts[summaries.last.month] ?? 0) -
         (row.amounts[summaries.first.month] ?? 0);
-    if (delta > 0) return AppPalette.coralDark;
-    if (delta < 0) return AppPalette.green;
+    if (delta > 0) return AppPalette.peachInk;
+    if (delta < 0) return Theme.of(context).colorScheme.tertiary;
     return Theme.of(context).colorScheme.onSurfaceVariant;
   }
 

@@ -25,15 +25,27 @@ class MonthHeader extends ConsumerWidget {
       ...available,
     }.toList()..sort((a, b) => b.compareTo(a));
 
+    final isDark = theme.brightness == Brightness.dark;
     return Container(
       margin: margin,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.45),
+          color: isDark
+              ? theme.colorScheme.outlineVariant
+              : theme.colorScheme.outlineVariant.withValues(alpha: 0.7),
         ),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: AppPalette.navy.withValues(alpha: 0.05),
+                  blurRadius: 18,
+                  offset: const Offset(0, 6),
+                ),
+              ],
       ),
       child: Row(
         children: [
@@ -64,13 +76,13 @@ class MonthHeader extends ConsumerWidget {
                       width: 30,
                       height: 30,
                       decoration: BoxDecoration(
-                        color: AppPalette.coralSoft,
+                        color: AppPalette.blueSoft,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: const Icon(
                         Icons.calendar_month_rounded,
                         size: 17,
-                        color: AppPalette.coral,
+                        color: AppPalette.blue,
                       ),
                     ),
                     const SizedBox(width: 9),

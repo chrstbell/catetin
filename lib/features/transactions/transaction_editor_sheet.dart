@@ -177,8 +177,17 @@ class _TransactionEditorSheetState
     }
 
     final isIncome = _type == 'income';
-    final accent = isIncome ? AppPalette.mintInk : AppPalette.coralDark;
-    final accentSoft = isIncome ? AppPalette.mintSoft : AppPalette.coralSoft;
+    final isDark = theme.brightness == Brightness.dark;
+    final accent = isIncome
+        ? (isDark ? AppPalette.mint : AppPalette.mintInk)
+        : (isDark ? AppPalette.peach : AppPalette.peachInk);
+    final accentSoft = isIncome
+        ? (isDark
+              ? AppPalette.mint.withValues(alpha: 0.16)
+              : AppPalette.mintSoft)
+        : (isDark
+              ? AppPalette.peach.withValues(alpha: 0.16)
+              : AppPalette.peachSoft);
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -368,12 +377,12 @@ class _TransactionEditorSheetState
                               width: 32,
                               height: 32,
                               decoration: BoxDecoration(
-                                color: AppPalette.lemonSoft,
+                                color: AppPalette.blueSoft,
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: const Icon(
                                 Icons.event_rounded,
-                                color: AppPalette.lemonInk,
+                                color: AppPalette.blue,
                                 size: 17,
                               ),
                             ),
@@ -482,6 +491,7 @@ class _TypeSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
@@ -497,7 +507,7 @@ class _TypeSwitch extends StatelessWidget {
               label: 'Pengeluaran',
               icon: Icons.arrow_upward_rounded,
               selected: value == 'expense',
-              color: AppPalette.coral,
+              color: isDark ? AppPalette.peach : AppPalette.peachInk,
               onTap: () => onChanged('expense'),
             ),
           ),
@@ -507,7 +517,7 @@ class _TypeSwitch extends StatelessWidget {
               label: 'Pemasukan',
               icon: Icons.arrow_downward_rounded,
               selected: value == 'income',
-              color: AppPalette.mint,
+              color: isDark ? AppPalette.mint : AppPalette.mintInk,
               onTap: () => onChanged('income'),
             ),
           ),
@@ -542,7 +552,9 @@ class _SwitchButton extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(vertical: 11),
         decoration: BoxDecoration(
-          color: selected ? Colors.white : Colors.transparent,
+          color: selected
+              ? theme.colorScheme.surface
+              : Colors.transparent,
           borderRadius: BorderRadius.circular(999),
         ),
         child: Row(

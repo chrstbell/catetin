@@ -38,12 +38,12 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
               width: 42,
               height: 42,
               decoration: BoxDecoration(
-                color: AppPalette.skySoft,
+                color: AppPalette.blueSoft,
                 borderRadius: BorderRadius.circular(15),
               ),
               child: const Icon(
                 Icons.category_rounded,
-                color: AppPalette.sky,
+                color: AppPalette.blue,
                 size: 21,
               ),
             ),
@@ -110,7 +110,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppPalette.lemonSoft,
+                  color: AppPalette.blueTint,
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: Row(
@@ -119,7 +119,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                     const Icon(
                       Icons.info_outline_rounded,
                       size: 18,
-                      color: AppPalette.lemonInk,
+                      color: AppPalette.blueInk,
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -128,8 +128,8 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                         'tetap utuh. Gunakan arsip untuk menyembunyikannya dari '
                         'pilihan baru.',
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: AppPalette.lemonInk,
-                          fontWeight: FontWeight.w600,
+                          color: AppPalette.blueInk,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),

@@ -40,14 +40,14 @@ class TrendCard extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: AppPalette.lilacSoft,
+                      color: AppPalette.blueSoft,
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
                       'Max ${formatCompactRupiah(maxExpense)}',
                       style: theme.textTheme.labelSmall?.copyWith(
-                        color: AppPalette.lilac,
-                        fontWeight: FontWeight.w800,
+                        color: AppPalette.blueInk,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -125,7 +125,7 @@ class _TrendBar extends StatelessWidget {
             width: double.infinity,
             alignment: Alignment.bottomCenter,
             decoration: BoxDecoration(
-              color: AppPalette.creamDeep.withValues(alpha: 0.5),
+              color: theme.colorScheme.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(12),
             ),
             padding: const EdgeInsets.all(3),
@@ -138,10 +138,10 @@ class _TrendBar extends StatelessWidget {
                   begin: Alignment.bottomCenter,
                   end: Alignment.topCenter,
                   colors: highlighted
-                      ? const [AppPalette.coral, Color(0xFFFF9A83)]
+                      ? AppPalette.blueGradient
                       : [
-                          AppPalette.coral.withValues(alpha: 0.55),
-                          AppPalette.coral.withValues(alpha: 0.28),
+                          AppPalette.blue.withValues(alpha: 0.45),
+                          AppPalette.blue.withValues(alpha: 0.22),
                         ],
                 ),
               ),

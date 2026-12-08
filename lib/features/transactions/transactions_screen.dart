@@ -73,12 +73,12 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                     width: 46,
                     height: 46,
                     decoration: BoxDecoration(
-                      color: AppPalette.skySoft,
+                      color: AppPalette.blueSoft,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: const Icon(
                       Icons.receipt_long_rounded,
-                      color: AppPalette.sky,
+                      color: AppPalette.blue,
                       size: 23,
                     ),
                   ),
@@ -238,12 +238,12 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: AppPalette.coralSoft,
+                    color: AppPalette.blueSoft,
                     borderRadius: BorderRadius.circular(13),
                   ),
                   child: const Icon(
                     Icons.apps_rounded,
-                    color: AppPalette.coral,
+                    color: AppPalette.blue,
                     size: 20,
                   ),
                 ),
@@ -325,9 +325,9 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                 if (dayExpense > 0) const SizedBox(width: 8),
                 Text(
                   '+${formatRupiah(dayIncome)}',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.labelMedium?.copyWith(color: AppPalette.green),
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.tertiary,
+                  ),
                 ),
               ],
             ],
@@ -413,6 +413,7 @@ class _MonthTotals extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -428,8 +429,10 @@ class _MonthTotals extends StatelessWidget {
             child: _TotalItem(
               label: 'Pengeluaran',
               value: formatRupiah(expense),
-              background: AppPalette.coralSoft,
-              foreground: AppPalette.coralDark,
+              background: isDark
+                  ? AppPalette.peach.withValues(alpha: 0.16)
+                  : AppPalette.peachSoft,
+              foreground: isDark ? AppPalette.peach : AppPalette.peachInk,
               icon: Icons.arrow_upward_rounded,
             ),
           ),
@@ -438,8 +441,10 @@ class _MonthTotals extends StatelessWidget {
             child: _TotalItem(
               label: 'Pemasukan',
               value: formatRupiah(income),
-              background: AppPalette.mintSoft,
-              foreground: AppPalette.mintInk,
+              background: isDark
+                  ? AppPalette.mint.withValues(alpha: 0.16)
+                  : AppPalette.mintSoft,
+              foreground: isDark ? AppPalette.mint : AppPalette.mintInk,
               icon: Icons.arrow_downward_rounded,
             ),
           ),

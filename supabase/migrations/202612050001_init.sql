@@ -262,18 +262,18 @@ begin
 
   insert into public.categories (user_id, name, type, icon, color, sort_order)
   values
-    (new.id, 'Makan & Minum', 'expense', 'restaurant',      '#EF6C4D', 10),
-    (new.id, 'Prioritas',     'expense', 'priority_high',   '#D9534F', 20),
-    (new.id, 'Transport',     'expense', 'directions_car',  '#3B82F6', 30),
-    (new.id, 'Jajan',         'expense', 'local_cafe',      '#F59E0B', 40),
+    (new.id, 'Makan & Minum', 'expense', 'restaurant',      '#FF9A6C', 10),
+    (new.id, 'Prioritas',     'expense', 'priority_high',   '#3D6BF5', 20),
+    (new.id, 'Transport',     'expense', 'directions_car',  '#0EA5E9', 30),
+    (new.id, 'Jajan',         'expense', 'local_cafe',      '#FBBF24', 40),
     (new.id, 'Tagihan',       'expense', 'receipt_long',    '#64748B', 50),
-    (new.id, 'Belanja',       'expense', 'shopping_bag',    '#EC4899', 60),
-    (new.id, 'Kesehatan',     'expense', 'health_and_safety','#16A34A', 70),
-    (new.id, 'Hiburan',       'expense', 'sports_esports',  '#8B5CF6', 80),
-    (new.id, 'Pendidikan',    'expense', 'school',          '#0EA5E9', 90),
+    (new.id, 'Belanja',       'expense', 'shopping_bag',    '#F58AB4', 60),
+    (new.id, 'Kesehatan',     'expense', 'health_and_safety','#22C55E', 70),
+    (new.id, 'Hiburan',       'expense', 'sports_esports',  '#8B7CF6', 80),
+    (new.id, 'Pendidikan',    'expense', 'school',          '#38BDF8', 90),
     (new.id, 'Lainnya',       'expense', 'more_horiz',      '#78716C', 100),
-    (new.id, 'Gaji',          'income',  'payments',        '#16A34A', 10),
-    (new.id, 'Bonus',         'income',  'card_giftcard',   '#0EA5E9', 20),
+    (new.id, 'Gaji',          'income',  'payments',        '#2EC4A6', 10),
+    (new.id, 'Bonus',         'income',  'card_giftcard',   '#5B86FF', 20),
     (new.id, 'Lainnya',       'income',  'savings',         '#64748B', 30);
 
   return new;

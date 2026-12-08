@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../core/app_theme.dart';
 
-/// Maskot blob lucu dengan empat lekuk, mata besar, dan senyum kecil.
+/// Maskot blob biru dengan telinga bulat, mata besar, dan senyum kecil.
+/// Bentuknya sengaja gemuk dan lembut supaya terasa lucu, bukan kaku.
 class BlobMascot extends StatelessWidget {
   const BlobMascot({
     super.key,
     this.size = 96,
-    this.color = AppPalette.coral,
-    this.ink = AppPalette.ink,
+    this.color = AppPalette.blue,
+    this.ink = AppPalette.navy,
     this.face = true,
   });
 
@@ -40,71 +41,112 @@ class _BlobPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.shortestSide;
-    final c = Offset(s / 2, s / 2);
-    final paint = Paint()..color = color;
+    final w = size.width;
+    final h = size.height;
 
-    final body = Path();
-    body.addOval(
-      Rect.fromCircle(center: c.translate(0, -s * 0.18), radius: s * 0.235),
-    );
-    body.addOval(
-      Rect.fromCircle(center: c.translate(-s * 0.19, s * 0.01), radius: s * 0.235),
-    );
-    body.addOval(
-      Rect.fromCircle(center: c.translate(s * 0.19, s * 0.01), radius: s * 0.235),
-    );
-    body.addOval(
-      Rect.fromCircle(center: c.translate(0, s * 0.19), radius: s * 0.235),
-    );
-    body.addOval(Rect.fromCircle(center: c, radius: s * 0.29));
+    final light = Color.lerp(color, Colors.white, 0.32) ?? color;
+    final paint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [light, color],
+      ).createShader(Rect.fromLTWH(0, 0, w, h));
+
+    // Telinga bulat di belakang badan.
+    canvas.drawCircle(Offset(w * 0.30, h * 0.24), s * 0.145, paint);
+    canvas.drawCircle(Offset(w * 0.70, h * 0.24), s * 0.145, paint);
+
+    // Badan gemuk yang melebar di bawah.
+    final body = Path()
+      ..moveTo(w * 0.5, h * 0.17)
+      ..cubicTo(w * 0.72, h * 0.17, w * 0.85, h * 0.36, w * 0.86, h * 0.60)
+      ..cubicTo(w * 0.87, h * 0.84, w * 0.71, h * 0.95, w * 0.50, h * 0.95)
+      ..cubicTo(w * 0.29, h * 0.95, w * 0.13, h * 0.84, w * 0.14, h * 0.60)
+      ..cubicTo(w * 0.15, h * 0.36, w * 0.28, h * 0.17, w * 0.50, h * 0.17)
+      ..close();
     canvas.drawPath(body, paint);
+
+    // Tangan kecil di kedua sisi.
+    canvas.drawCircle(Offset(w * 0.13, h * 0.66), s * 0.075, paint);
+    canvas.drawCircle(Offset(w * 0.87, h * 0.66), s * 0.075, paint);
 
     if (!face) return;
 
-    final eyeY = c.dy - s * 0.04;
-    final eyePaint = Paint()..color = ink;
-    final leftEye = Offset(c.dx - s * 0.105, eyeY);
-    final rightEye = Offset(c.dx + s * 0.105, eyeY);
-    canvas.drawCircle(leftEye, s * 0.072, eyePaint);
-    canvas.drawCircle(rightEye, s * 0.072, eyePaint);
+    final eyeY = h * 0.49;
+    final leftEye = Offset(w * 0.385, eyeY);
+    final rightEye = Offset(w * 0.615, eyeY);
+    final white = Paint()..color = Colors.white;
 
-    final glint = Paint()..color = Colors.white.withValues(alpha: 0.92);
+    // Putih mata besar.
+    canvas.drawOval(
+      Rect.fromCenter(center: leftEye, width: s * 0.21, height: s * 0.27),
+      white,
+    );
+    canvas.drawOval(
+      Rect.fromCenter(center: rightEye, width: s * 0.21, height: s * 0.27),
+      white,
+    );
+
+    final pupilPaint = Paint()..color = ink;
+    final leftPupil = leftEye.translate(s * 0.012, s * 0.02);
+    final rightPupil = rightEye.translate(-s * 0.012, s * 0.02);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: leftPupil,
+        width: s * 0.095,
+        height: s * 0.125,
+      ),
+      pupilPaint,
+    );
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: rightPupil,
+        width: s * 0.095,
+        height: s * 0.125,
+      ),
+      pupilPaint,
+    );
+
+    final glint = Paint()..color = Colors.white.withValues(alpha: 0.95);
     canvas.drawCircle(
-      leftEye.translate(-s * 0.022, -s * 0.024),
-      s * 0.022,
+      leftPupil.translate(-s * 0.022, -s * 0.036),
+      s * 0.024,
       glint,
     );
     canvas.drawCircle(
-      rightEye.translate(-s * 0.022, -s * 0.024),
-      s * 0.022,
+      rightPupil.translate(-s * 0.022, -s * 0.036),
+      s * 0.024,
       glint,
     );
 
-    final blush = Paint()..color = ink.withValues(alpha: 0.14);
-    canvas.drawCircle(
-      Offset(c.dx - s * 0.225, c.dy + s * 0.055),
-      s * 0.032,
+    // Pipi merona lembut.
+    final blush = Paint()..color = Colors.white.withValues(alpha: 0.30);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(w * 0.27, h * 0.64),
+        width: s * 0.12,
+        height: s * 0.06,
+      ),
       blush,
     );
-    canvas.drawCircle(
-      Offset(c.dx + s * 0.225, c.dy + s * 0.055),
-      s * 0.032,
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(w * 0.73, h * 0.64),
+        width: s * 0.12,
+        height: s * 0.06,
+      ),
       blush,
     );
 
+    // Senyum kecil.
     final smile = Paint()
       ..color = ink
       ..style = PaintingStyle.stroke
       ..strokeWidth = s * 0.018
       ..strokeCap = StrokeCap.round;
     final mouth = Path()
-      ..moveTo(c.dx - s * 0.045, c.dy + s * 0.075)
-      ..quadraticBezierTo(
-        c.dx,
-        c.dy + s * 0.125,
-        c.dx + s * 0.045,
-        c.dy + s * 0.075,
-      );
+      ..moveTo(w * 0.455, h * 0.655)
+      ..quadraticBezierTo(w * 0.5, h * 0.71, w * 0.545, h * 0.655);
     canvas.drawPath(mouth, smile);
   }
 

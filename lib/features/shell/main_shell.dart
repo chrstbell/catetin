@@ -134,34 +134,40 @@ class _CuteNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.fromLTRB(14, 0, 14, 10),
       child: Container(
-        height: 64,
-        padding: const EdgeInsets.symmetric(horizontal: 10),
+        height: 68,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
         decoration: BoxDecoration(
           color: theme.colorScheme.surface,
-          borderRadius: BorderRadius.circular(26),
+          borderRadius: BorderRadius.circular(24),
           border: Border.all(
-            color: theme.colorScheme.outlineVariant.withValues(alpha: 0.55),
+            color: isDark
+                ? theme.colorScheme.outlineVariant
+                : theme.colorScheme.outlineVariant.withValues(alpha: 0.7),
           ),
           boxShadow: [
             BoxShadow(
-              color: AppPalette.ink.withValues(alpha: 0.07),
-              blurRadius: 18,
-              offset: const Offset(0, 6),
+              color: (isDark ? Colors.black : AppPalette.navy).withValues(
+                alpha: isDark ? 0.4 : 0.08,
+              ),
+              blurRadius: 24,
+              offset: const Offset(0, 8),
             ),
           ],
         ),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             for (var i = 0; i < items.length; i++)
-              _NavButton(
-                item: items[i],
-                selected: i == index,
-                onTap: () => onSelected(i),
+              Expanded(
+                child: _NavButton(
+                  item: items[i],
+                  selected: i == index,
+                  onTap: () => onSelected(i),
+                ),
               ),
           ],
         ),
@@ -184,6 +190,8 @@ class _NavButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final active = theme.colorScheme.primary;
+    final idle = theme.colorScheme.onSurfaceVariant;
     return Semantics(
       label: item.label,
       selected: selected,
@@ -192,40 +200,40 @@ class _NavButton extends StatelessWidget {
         message: item.label,
         child: InkWell(
           onTap: onTap,
-          customBorder: const StadiumBorder(),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOutCubic,
-            padding: EdgeInsets.symmetric(
-              horizontal: selected ? 14 : 12,
-              vertical: 10,
-            ),
-            decoration: BoxDecoration(
-              color: selected ? theme.colorScheme.primary : Colors.transparent,
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  selected ? item.selectedIcon : item.icon,
-                  size: 23,
+          borderRadius: BorderRadius.circular(18),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                width: 40,
+                height: 30,
+                decoration: BoxDecoration(
                   color: selected
-                      ? theme.colorScheme.onPrimary
-                      : theme.colorScheme.onSurfaceVariant,
+                      ? theme.colorScheme.primaryContainer
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                if (selected) ...[
-                  const SizedBox(width: 6),
-                  Text(
-                    item.label,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: theme.colorScheme.onPrimary,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ],
-              ],
-            ),
+                child: Icon(
+                  selected ? item.selectedIcon : item.icon,
+                  size: 21,
+                  color: selected ? active : idle,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                item.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  fontSize: 9.5,
+                  height: 1,
+                  color: selected ? active : idle,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                ),
+              ),
+            ],
           ),
         ),
       ),

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Splash screen: latar emerald dengan ikon aplikasi di tengah. -->
+<!-- Splash screen: latar biru dengan ikon aplikasi di tengah. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/splash_background" />
     <item

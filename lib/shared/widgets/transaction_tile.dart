@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/app_theme.dart';
 import '../../core/formatters.dart';
 import '../../data/models/category.dart';
 import '../../data/models/txn.dart';
@@ -91,7 +90,7 @@ class TransactionTile extends StatelessWidget {
                   fontWeight: FontWeight.w800,
                   color: txn.isExpense
                       ? theme.colorScheme.onSurface
-                      : AppPalette.green,
+                      : theme.colorScheme.tertiary,
                 ),
               ),
             ),

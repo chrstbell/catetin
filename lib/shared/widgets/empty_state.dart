@@ -38,12 +38,12 @@ class EmptyState extends StatelessWidget {
                 width: compact ? 58 : 74,
                 height: compact ? 58 : 74,
                 decoration: BoxDecoration(
-                  color: AppPalette.mintSoft,
+                  color: AppPalette.blueSoft,
                   borderRadius: BorderRadius.circular(compact ? 20 : 26),
                 ),
                 child: Icon(
                   icon,
-                  color: AppPalette.mintInk,
+                  color: AppPalette.blueInk,
                   size: compact ? 26 : 34,
                 ),
               ),

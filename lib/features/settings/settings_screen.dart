@@ -33,12 +33,12 @@ class SettingsScreen extends ConsumerWidget {
                   width: 46,
                   height: 46,
                   decoration: BoxDecoration(
-                    color: AppPalette.pinkSoft,
+                    color: AppPalette.blueSoft,
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: const Icon(
                     Icons.tune_rounded,
-                    color: AppPalette.pink,
+                    color: AppPalette.blue,
                     size: 23,
                   ),
                 ),
@@ -109,8 +109,8 @@ class SettingsScreen extends ConsumerWidget {
                   ListTile(
                     leading: const _TileIcon(
                       icon: Icons.widgets_rounded,
-                      background: AppPalette.skySoft,
-                      foreground: AppPalette.sky,
+                      background: AppPalette.blueSoft,
+                      foreground: AppPalette.blue,
                     ),
                     title: const Text('Widget homescreen'),
                     subtitle: const Text(
@@ -130,8 +130,8 @@ class SettingsScreen extends ConsumerWidget {
                   ListTile(
                     leading: const _TileIcon(
                       icon: Icons.category_rounded,
-                      background: AppPalette.coralSoft,
-                      foreground: AppPalette.coral,
+                      background: AppPalette.peachSoft,
+                      foreground: AppPalette.peachInk,
                     ),
                     title: const Text('Kategori'),
                     subtitle: const Text(
@@ -165,8 +165,8 @@ class SettingsScreen extends ConsumerWidget {
                   ListTile(
                     leading: const _TileIcon(
                       icon: Icons.info_rounded,
-                      background: AppPalette.coralSoft,
-                      foreground: AppPalette.coral,
+                      background: AppPalette.blueSoft,
+                      foreground: AppPalette.blue,
                     ),
                     title: const Text('Duit Bulanan'),
                     subtitle: const Text(
@@ -382,15 +382,18 @@ class _ProfileCard extends StatelessWidget {
                   width: 58,
                   height: 58,
                   decoration: BoxDecoration(
-                    color: AppPalette.coralSoft,
+                    color: AppPalette.blueSoft,
                     borderRadius: BorderRadius.circular(19),
-                    border: Border.all(color: Colors.white, width: 2),
+                    border: Border.all(
+                      color: theme.colorScheme.surface,
+                      width: 2,
+                    ),
                   ),
                   alignment: Alignment.center,
                   child: Text(
                     initial,
                     style: theme.textTheme.headlineSmall?.copyWith(
-                      color: AppPalette.coralDark,
+                      color: AppPalette.blueInk,
                       fontSize: 24,
                     ),
                   ),
@@ -464,7 +467,7 @@ class _SectionLabel extends StatelessWidget {
             width: 5,
             height: 5,
             decoration: const BoxDecoration(
-              color: AppPalette.coral,
+              color: AppPalette.blue,
               shape: BoxShape.circle,
             ),
           ),

@@ -28,13 +28,13 @@ class CategoryBreakdownCard extends StatelessWidget {
                   width: 38,
                   height: 38,
                   decoration: BoxDecoration(
-                    color: AppPalette.coralSoft,
+                    color: AppPalette.blueSoft,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Icon(
                     Icons.pie_chart_rounded,
                     size: 20,
-                    color: AppPalette.coral,
+                    color: AppPalette.blue,
                   ),
                 ),
                 const SizedBox(width: 11),
@@ -126,9 +126,8 @@ class _BreakdownRow extends StatelessWidget {
                       child: LinearProgressIndicator(
                         value: percent.clamp(0, 1).toDouble(),
                         minHeight: 7,
-                        backgroundColor: AppPalette.creamDeep.withValues(
-                          alpha: 0.65,
-                        ),
+                        backgroundColor:
+                            theme.colorScheme.surfaceContainerHighest,
                         color: color,
                       ),
                     ),

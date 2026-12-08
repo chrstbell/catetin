@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/app_theme.dart';
 import '../../core/category_icons.dart';
 import '../../data/models/category.dart';
 import '../../providers/app_providers.dart';
@@ -378,6 +379,9 @@ class _ColorOption extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final color = colorFromHex(hex);
+    final onColor = color.computeLuminance() > 0.6
+        ? AppPalette.navy
+        : Colors.white;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(999),
@@ -393,7 +397,7 @@ class _ColorOption extends StatelessWidget {
           ),
         ),
         child: selected
-            ? const Icon(Icons.check_rounded, color: Colors.white, size: 20)
+            ? Icon(Icons.check_rounded, color: onColor, size: 20)
             : null,
       ),
     );

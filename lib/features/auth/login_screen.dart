@@ -131,22 +131,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       body: Stack(
         children: [
           const Positioned(
-            top: -54,
-            right: -46,
-            child: _SoftCircle(size: 190, color: AppPalette.lemonSoft),
+            top: -70,
+            right: -60,
+            child: _SoftCircle(size: 210, color: AppPalette.blueSoft),
           ),
           const Positioned(
-            top: 130,
-            left: -54,
-            child: _SoftCircle(size: 132, color: AppPalette.mintSoft),
+            top: 160,
+            left: -64,
+            child: _SoftCircle(size: 150, color: AppPalette.lilacSoft),
           ),
           const Positioned(
-            top: 66,
-            right: 64,
+            top: 82,
+            right: 54,
             child: Icon(
               Icons.auto_awesome_rounded,
-              color: AppPalette.lemon,
-              size: 22,
+              color: AppPalette.blue,
+              size: 20,
             ),
           ),
           SafeArea(
@@ -168,7 +168,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
                           decoration: BoxDecoration(
                             color: theme.colorScheme.surface,
-                            borderRadius: BorderRadius.circular(30),
+                            borderRadius: BorderRadius.circular(28),
                             border: Border.all(
                               color: theme.colorScheme.outlineVariant.withValues(
                                 alpha: 0.5,
@@ -176,9 +176,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: AppPalette.ink.withValues(alpha: 0.06),
-                                blurRadius: 28,
-                                offset: const Offset(0, 14),
+                                color: AppPalette.navy.withValues(alpha: 0.07),
+                                blurRadius: 30,
+                                offset: const Offset(0, 16),
                               ),
                             ],
                           ),
@@ -253,8 +253,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 const SizedBox(height: 12),
                                 _MessageBox(
                                   message: _error!,
-                                  color: AppPalette.coralSoft,
-                                  textColor: AppPalette.coralDark,
+                                  color: AppPalette.dangerSoft,
+                                  textColor: theme.colorScheme.onErrorContainer,
                                   icon: Icons.error_outline_rounded,
                                 ),
                               ],
@@ -276,7 +276,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                         height: 22,
                                         child: CircularProgressIndicator(
                                           strokeWidth: 2.4,
-                                          color: theme.colorScheme.onPrimary,
+                                          color: Colors.white,
                                         ),
                                       )
                                     : Text(_isRegister ? 'Daftar' : 'Masuk'),
@@ -382,23 +382,93 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return Column(
       children: [
-        Stack(
-          alignment: Alignment.center,
-          children: [
-            Container(
-              width: 112,
-              height: 112,
-              decoration: const BoxDecoration(
-                color: AppPalette.mintSoft,
-                shape: BoxShape.circle,
-              ),
+        Container(
+          height: 158,
+          width: double.infinity,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: AppPalette.heroGradient(theme.brightness),
             ),
-            const BlobMascot(size: 100),
-          ],
+            borderRadius: BorderRadius.circular(30),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(30),
+            child: Stack(
+              children: [
+                Positioned(
+                  right: -38,
+                  top: -52,
+                  child: Container(
+                    width: 150,
+                    height: 150,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(
+                        alpha: isDark ? 0.06 : 0.5,
+                      ),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: -30,
+                  bottom: -56,
+                  child: Container(
+                    width: 128,
+                    height: 128,
+                    decoration: BoxDecoration(
+                      color: AppPalette.blue.withValues(
+                        alpha: isDark ? 0.18 : 0.08,
+                      ),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 34,
+                  top: 34,
+                  child: Icon(
+                    Icons.auto_awesome_rounded,
+                    size: 17,
+                    color: (isDark ? Colors.white : AppPalette.blueInk)
+                        .withValues(alpha: 0.45),
+                  ),
+                ),
+                Positioned(
+                  right: 38,
+                  bottom: 34,
+                  child: Icon(
+                    Icons.auto_awesome_rounded,
+                    size: 11,
+                    color: (isDark ? Colors.white : AppPalette.blueInk)
+                        .withValues(alpha: 0.35),
+                  ),
+                ),
+                Center(
+                  child: Container(
+                    width: 112,
+                    height: 112,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.6),
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: const BlobMascot(
+                      size: 96,
+                      color: AppPalette.blue,
+                      ink: AppPalette.navy,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 16),
         Text.rich(
           TextSpan(
             children: [
@@ -410,7 +480,7 @@ class _Header extends StatelessWidget {
             ],
           ),
           textAlign: TextAlign.center,
-          style: theme.textTheme.displaySmall?.copyWith(fontSize: 36),
+          style: theme.textTheme.displaySmall?.copyWith(fontSize: 32),
         ),
         const SizedBox(height: 2),
         Text(

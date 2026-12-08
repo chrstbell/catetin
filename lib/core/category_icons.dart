@@ -36,24 +36,24 @@ const List<String> categoryIconNames = [
 ];
 
 const List<String> categoryColorHexes = [
-  '#EF6C4D',
-  '#D9534F',
-  '#F59E0B',
-  '#EAB308',
-  '#84CC16',
-  '#16A34A',
-  '#0E7C66',
+  '#3D6BF5',
+  '#5B86FF',
+  '#8B7CF6',
+  '#A78BFA',
+  '#2EC4A6',
   '#14B8A6',
-  '#06B6D4',
-  '#3B82F6',
+  '#FF9A6C',
+  '#FBBF24',
+  '#FFC94D',
+  '#F58AB4',
+  '#F472B6',
+  '#0EA5E9',
+  '#38BDF8',
+  '#22C55E',
   '#6366F1',
-  '#8B5CF6',
-  '#A855F7',
-  '#EC4899',
-  '#F43F5E',
+  '#EF6C4D',
   '#64748B',
   '#78716C',
-  '#0EA5E9',
 ];
 
 IconData iconForCategory(String? name) {
@@ -122,7 +122,7 @@ IconData iconForCategory(String? name) {
   }
 }
 
-Color colorFromHex(String? hex, {Color fallback = const Color(0xFF0E7C66)}) {
+Color colorFromHex(String? hex, {Color fallback = const Color(0xFF3D6BF5)}) {
   if (hex == null) return fallback;
   var value = hex.replaceAll('#', '').trim();
   if (value.length == 6) value = 'FF$value';

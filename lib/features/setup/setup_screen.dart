@@ -47,11 +47,15 @@ class _SetupBody extends StatelessWidget {
                     width: 104,
                     height: 104,
                     decoration: const BoxDecoration(
-                      color: AppPalette.mintSoft,
+                      color: AppPalette.blueSoft,
                       shape: BoxShape.circle,
                     ),
                   ),
-                  const BlobMascot(size: 92),
+                  const BlobMascot(
+                    size: 92,
+                    color: AppPalette.blue,
+                    ink: AppPalette.navy,
+                  ),
                 ],
               ),
             ),

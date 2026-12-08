@@ -37,8 +37,8 @@ class SavingsGoalCard extends StatelessWidget {
               children: [
                 const _IconBubble(
                   icon: Icons.savings_rounded,
-                  background: AppPalette.mintSoft,
-                  foreground: AppPalette.mintInk,
+                  background: AppPalette.blueSoft,
+                  foreground: AppPalette.blueInk,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -87,9 +87,9 @@ class SavingsGoalCard extends StatelessWidget {
       if (hasSavings)
         _GoalTile(
           icon: Icons.savings_rounded,
-          background: AppPalette.mintSoft,
-          foreground: AppPalette.mintInk,
-          accent: AppPalette.mint,
+          background: AppPalette.blueSoft,
+          foreground: AppPalette.blueInk,
+          accent: AppPalette.blue,
           label: 'Target hemat',
           value: formatRupiah(summary.net),
           caption: 'dari ${formatRupiah(summary.savingsTarget)}',
@@ -103,11 +103,11 @@ class SavingsGoalCard extends StatelessWidget {
       if (hasBudget)
         _GoalTile(
           icon: Icons.account_balance_wallet_rounded,
-          background: AppPalette.lemonSoft,
-          foreground: AppPalette.lemonInk,
+          background: AppPalette.peachSoft,
+          foreground: AppPalette.peachInk,
           accent: summary.expense > summary.spendingBudget
               ? AppPalette.danger
-              : AppPalette.coral,
+              : AppPalette.peach,
           label: 'Budget',
           value: formatRupiah(summary.expense),
           caption: 'dari ${formatRupiah(summary.spendingBudget)}',
@@ -180,98 +180,118 @@ class _GoalTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Material(
-      color: background,
-      borderRadius: BorderRadius.circular(26),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(26),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 15, 16, 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.65),
-                      borderRadius: BorderRadius.circular(11),
+    final isDark = theme.brightness == Brightness.dark;
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: isDark
+              ? theme.colorScheme.outlineVariant
+              : theme.colorScheme.outlineVariant.withValues(alpha: 0.55),
+        ),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: AppPalette.navy.withValues(alpha: 0.05),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(24),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(24),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 13),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: background,
+                        borderRadius: BorderRadius.circular(11),
+                      ),
+                      child: Icon(icon, size: 18, color: foreground),
                     ),
-                    child: Icon(icon, size: 18, color: foreground),
+                    const Spacer(),
+                    Icon(
+                      Icons.edit_rounded,
+                      size: 15,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
                   ),
-                  const Spacer(),
-                  Icon(
-                    Icons.edit_rounded,
-                    size: 15,
-                    color: foreground.withValues(alpha: 0.7),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontSize: 19,
+                    height: 1.15,
                   ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: foreground.withValues(alpha: 0.9),
-                  fontWeight: FontWeight.w700,
                 ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  color: foreground,
-                  fontSize: 19,
-                  height: 1.1,
+                const SizedBox(height: 2),
+                Text(
+                  caption,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                caption,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: foreground.withValues(alpha: 0.72),
-                  fontWeight: FontWeight.w600,
+                const SizedBox(height: 12),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(999),
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    minHeight: 8,
+                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                    color: accent,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(999),
-                child: LinearProgressIndicator(
-                  value: progress,
-                  minHeight: 8,
-                  backgroundColor: Colors.white.withValues(alpha: 0.65),
-                  color: accent,
+                const SizedBox(height: 6),
+                Text(
+                  footerLeft,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurface,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                footerLeft,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: foreground,
-                  fontWeight: FontWeight.w700,
+                const SizedBox(height: 1),
+                Text(
+                  footerRight,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 1),
-              Text(
-                footerRight,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: foreground.withValues(alpha: 0.72),
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

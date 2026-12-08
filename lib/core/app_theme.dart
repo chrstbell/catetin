@@ -1,196 +1,243 @@
 import 'package:flutter/material.dart';
 
-/// Palet hangat ala buku catatan: krem, koral, dan warna pastel ceria.
+/// Palet baru: putih tulang yang sejuk, biru sebagai warna utama, lalu lilac,
+/// mint, dan peach sebagai tiga warna pendukung yang serasi.
 class AppPalette {
   const AppPalette._();
 
-  static const Color coral = Color(0xFFF26457);
-  static const Color coralDark = Color(0xFFD94C40);
-  static const Color coralSoft = Color(0xFFFFE4DE);
-  static const Color cream = Color(0xFFFAF2E5);
-  static const Color creamDeep = Color(0xFFF3E5D3);
-  static const Color ink = Color(0xFF241E1A);
-  static const Color inkSoft = Color(0xFF7D7167);
+  // Kanvas
+  static const Color bone = Color(0xFFF6F7FC);
+  static const Color boneDeep = Color(0xFFECEFF9);
   static const Color card = Color(0xFFFFFFFF);
-  static const Color line = Color(0xFFEEDFCD);
+  static const Color navy = Color(0xFF0F1729);
+  static const Color navySoft = Color(0xFF667085);
+  static const Color line = Color(0xFFE6EAF5);
 
-  static const Color mint = Color(0xFF58C3A2);
-  static const Color mintSoft = Color(0xFFDDF4EA);
-  static const Color mintInk = Color(0xFF1D6B55);
-  static const Color lemon = Color(0xFFF6C445);
-  static const Color lemonSoft = Color(0xFFFDF0C7);
-  static const Color lemonInk = Color(0xFF7A5A00);
-  static const Color sky = Color(0xFF6FA8F5);
-  static const Color skySoft = Color(0xFFE1EEFC);
-  static const Color lilac = Color(0xFF9B8CF6);
-  static const Color lilacSoft = Color(0xFFE9E3FD);
-  static const Color pink = Color(0xFFF29BB6);
-  static const Color pinkSoft = Color(0xFFFBE2E9);
-  static const Color green = Color(0xFF3E9B6B);
-  static const Color greenSoft = Color(0xFFDFF3E7);
-  static const Color danger = Color(0xFFD9534F);
-  static const Color dangerSoft = Color(0xFFFBE1DD);
+  // Biru utama
+  static const Color blue = Color(0xFF3D6BF5);
+  static const Color blueDark = Color(0xFF2447C9);
+  static const Color blueInk = Color(0xFF1B3A8F);
+  static const Color blueSoft = Color(0xFFDDE7FF);
+  static const Color blueTint = Color(0xFFEDF2FF);
 
-  // Latar gelap yang tetap hangat, bukan hitam pekat.
-  static const Color darkBackground = Color(0xFF17120F);
-  static const Color darkSurface = Color(0xFF221B16);
-  static const Color darkSurfaceHigh = Color(0xFF2D241E);
-  static const Color darkLine = Color(0xFF3A2F27);
-  static const Color darkInk = Color(0xFFFBF1E6);
-  static const Color darkInkSoft = Color(0xFFBCAC9D);
+  // Tiga warna pendukung
+  static const Color lilac = Color(0xFF8B7CF6);
+  static const Color lilacInk = Color(0xFF4B3FA8);
+  static const Color lilacSoft = Color(0xFFE9E5FF);
+
+  static const Color mint = Color(0xFF2EC4A6);
+  static const Color mintInk = Color(0xFF0E6B5A);
+  static const Color mintSoft = Color(0xFFDCF7F0);
+
+  static const Color peach = Color(0xFFFF9A6C);
+  static const Color peachInk = Color(0xFF9A4A1E);
+  static const Color peachSoft = Color(0xFFFFE8DC);
+
+  // Aksen tambahan untuk variasi kategori
+  static const Color lemon = Color(0xFFFFC94D);
+  static const Color lemonInk = Color(0xFF7A5400);
+  static const Color lemonSoft = Color(0xFFFFF1CE);
+  static const Color pink = Color(0xFFF58AB4);
+  static const Color pinkInk = Color(0xFF9C2B5B);
+  static const Color pinkSoft = Color(0xFFFDE3EE);
+
+  static const Color green = Color(0xFF1F9D6B);
+  static const Color danger = Color(0xFFE5484D);
+  static const Color dangerSoft = Color(0xFFFFE4E4);
+
+  // Mode gelap: biru malam yang tetap lembut, bukan hitam pekat.
+  static const Color darkBackground = Color(0xFF0B1020);
+  static const Color darkSurface = Color(0xFF141B2E);
+  static const Color darkSurfaceHigh = Color(0xFF1B2440);
+  static const Color darkLine = Color(0xFF2A3350);
+  static const Color darkInk = Color(0xFFF2F5FF);
+  static const Color darkInkSoft = Color(0xFF98A2C0);
+  static const Color darkBlueSoft = Color(0xFF1E2B4D);
+  static const Color darkBlueInk = Color(0xFFC9D8FF);
+
+  // Nama lama dipertahankan sebagai alias agar seluruh layar ikut berubah
+  // warna tanpa harus disentuh satu per satu.
+  static const Color cream = bone;
+  static const Color creamDeep = boneDeep;
+  static const Color ink = navy;
+  static const Color inkSoft = navySoft;
+  static const Color coral = blue;
+  static const Color coralDark = blueDark;
+  static const Color coralSoft = blueSoft;
+  static const Color sky = blue;
+  static const Color skySoft = blueSoft;
+
+  /// Gradien kartu utama, meniru kartu biru lembut pada referensi.
+  static List<Color> heroGradient(Brightness brightness) =>
+      brightness == Brightness.dark
+      ? const [Color(0xFF1C2B57), Color(0xFF273F7C)]
+      : const [Color(0xFFD9E4FF), Color(0xFFF0F5FF)];
+
+  /// Gradien tombol/batang biru yang lebih pekat.
+  static const List<Color> blueGradient = [
+    Color(0xFF5B86FF),
+    Color(0xFF3D6BF5),
+  ];
 }
 
 class AppTheme {
   const AppTheme._();
 
-  static ThemeData light() => _build(_lightScheme(), AppPalette.cream);
+  static const String _font = 'Poppins';
+
+  static ThemeData light() => _build(_lightScheme(), AppPalette.bone);
 
   static ThemeData dark() =>
       _build(_darkScheme(), AppPalette.darkBackground);
 
   static ColorScheme _lightScheme() => const ColorScheme(
     brightness: Brightness.light,
-    primary: AppPalette.coral,
+    primary: AppPalette.blue,
     onPrimary: Colors.white,
-    primaryContainer: AppPalette.coralSoft,
-    onPrimaryContainer: AppPalette.coralDark,
-    secondary: AppPalette.mint,
+    primaryContainer: AppPalette.blueSoft,
+    onPrimaryContainer: AppPalette.blueInk,
+    secondary: AppPalette.lilac,
     onSecondary: Colors.white,
-    secondaryContainer: AppPalette.mintSoft,
-    onSecondaryContainer: AppPalette.mintInk,
-    tertiary: AppPalette.lemon,
-    onTertiary: AppPalette.ink,
-    tertiaryContainer: AppPalette.lemonSoft,
-    onTertiaryContainer: AppPalette.lemonInk,
+    secondaryContainer: AppPalette.lilacSoft,
+    onSecondaryContainer: AppPalette.lilacInk,
+    tertiary: AppPalette.mint,
+    onTertiary: Colors.white,
+    tertiaryContainer: AppPalette.mintSoft,
+    onTertiaryContainer: AppPalette.mintInk,
     error: AppPalette.danger,
     onError: Colors.white,
     errorContainer: AppPalette.dangerSoft,
-    onErrorContainer: Color(0xFF8A2B22),
+    onErrorContainer: Color(0xFF8A1F23),
     surface: AppPalette.card,
-    onSurface: AppPalette.ink,
-    onSurfaceVariant: AppPalette.inkSoft,
+    onSurface: AppPalette.navy,
+    onSurfaceVariant: AppPalette.navySoft,
     surfaceContainerLowest: Colors.white,
-    surfaceContainerLow: Color(0xFFFFF9F0),
-    surfaceContainer: AppPalette.cream,
-    surfaceContainerHigh: Color(0xFFF7ECDD),
-    surfaceContainerHighest: AppPalette.creamDeep,
-    outline: Color(0xFFD9C7B2),
+    surfaceContainerLow: Color(0xFFFBFBFE),
+    surfaceContainer: AppPalette.bone,
+    surfaceContainerHigh: Color(0xFFF0F3FB),
+    surfaceContainerHighest: AppPalette.boneDeep,
+    outline: Color(0xFFC9D1E5),
     outlineVariant: AppPalette.line,
-    shadow: Color(0x1A4A2E1E),
-    scrim: Color(0x66241E1A),
-    inverseSurface: AppPalette.ink,
-    onInverseSurface: AppPalette.cream,
-    inversePrimary: Color(0xFFFFB4A8),
+    shadow: Color(0x140F1729),
+    scrim: Color(0x660F1729),
+    inverseSurface: AppPalette.navy,
+    onInverseSurface: AppPalette.bone,
+    inversePrimary: Color(0xFFB9CCFF),
   );
 
   static ColorScheme _darkScheme() => const ColorScheme(
     brightness: Brightness.dark,
-    primary: Color(0xFFFF8A7C),
-    onPrimary: Color(0xFF4A110C),
-    primaryContainer: Color(0xFF4A211C),
-    onPrimaryContainer: Color(0xFFFFDAD3),
-    secondary: Color(0xFF7FD8BC),
-    onSecondary: Color(0xFF06382B),
-    secondaryContainer: Color(0xFF1E3F35),
-    onSecondaryContainer: Color(0xFFBCEBD9),
-    tertiary: Color(0xFFF6C445),
-    onTertiary: Color(0xFF3E2E00),
-    tertiaryContainer: Color(0xFF4A3A0B),
-    onTertiaryContainer: Color(0xFFFFE9A8),
-    error: Color(0xFFFF8B84),
-    onError: Color(0xFF5A0F0B),
-    errorContainer: Color(0xFF4A211E),
-    onErrorContainer: Color(0xFFFFDAD6),
+    primary: Color(0xFF7E9DFF),
+    onPrimary: Color(0xFF0A1B4A),
+    primaryContainer: AppPalette.darkBlueSoft,
+    onPrimaryContainer: AppPalette.darkBlueInk,
+    secondary: Color(0xFFB0A6FF),
+    onSecondary: Color(0xFF231A5C),
+    secondaryContainer: Color(0xFF2C2757),
+    onSecondaryContainer: Color(0xFFE0DBFF),
+    tertiary: Color(0xFF5ADFC4),
+    onTertiary: Color(0xFF00382E),
+    tertiaryContainer: Color(0xFF143D36),
+    onTertiaryContainer: Color(0xFFB8F4E7),
+    error: Color(0xFFFF8F92),
+    onError: Color(0xFF4A0B0D),
+    errorContainer: Color(0xFF4A2124),
+    onErrorContainer: Color(0xFFFFDADB),
     surface: AppPalette.darkSurface,
     onSurface: AppPalette.darkInk,
     onSurfaceVariant: AppPalette.darkInkSoft,
-    surfaceContainerLowest: Color(0xFF120E0B),
-    surfaceContainerLow: Color(0xFF1C1612),
+    surfaceContainerLowest: Color(0xFF080C18),
+    surfaceContainerLow: Color(0xFF101627),
     surfaceContainer: AppPalette.darkSurface,
     surfaceContainerHigh: AppPalette.darkSurfaceHigh,
-    surfaceContainerHighest: Color(0xFF372C25),
-    outline: Color(0xFF5A4A3E),
+    surfaceContainerHighest: Color(0xFF232D4A),
+    outline: Color(0xFF46506E),
     outlineVariant: AppPalette.darkLine,
     shadow: Color(0x66000000),
     scrim: Color(0x99000000),
     inverseSurface: AppPalette.darkInk,
-    onInverseSurface: AppPalette.ink,
-    inversePrimary: AppPalette.coral,
+    onInverseSurface: AppPalette.navy,
+    inversePrimary: AppPalette.blue,
   );
 
   static ThemeData _build(ColorScheme scheme, Color background) {
+    final isDark = scheme.brightness == Brightness.dark;
     final base = ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: background,
       visualDensity: VisualDensity.standard,
-      fontFamily: 'Nunito',
+      fontFamily: _font,
     );
 
     final textTheme = base.textTheme
         .apply(
-          fontFamily: 'Nunito',
+          fontFamily: _font,
           bodyColor: scheme.onSurface,
           displayColor: scheme.onSurface,
         )
         .copyWith(
           displaySmall: base.textTheme.displaySmall?.copyWith(
-            fontFamily: 'Nunito',
-            fontWeight: FontWeight.w800,
-            letterSpacing: -1.4,
-            height: 1.05,
+            fontFamily: _font,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -1.2,
+            height: 1.08,
           ),
           headlineMedium: base.textTheme.headlineMedium?.copyWith(
-            fontFamily: 'Nunito',
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.8,
-            height: 1.12,
+            fontFamily: _font,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.7,
+            height: 1.16,
           ),
           headlineSmall: base.textTheme.headlineSmall?.copyWith(
-            fontFamily: 'Nunito',
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.4,
-            height: 1.15,
+            fontFamily: _font,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.3,
+            height: 1.2,
           ),
           titleLarge: base.textTheme.titleLarge?.copyWith(
-            fontFamily: 'Nunito',
-            fontWeight: FontWeight.w800,
+            fontFamily: _font,
+            fontWeight: FontWeight.w600,
             letterSpacing: -0.2,
           ),
           titleMedium: base.textTheme.titleMedium?.copyWith(
-            fontFamily: 'Nunito',
-            fontWeight: FontWeight.w700,
+            fontFamily: _font,
+            fontWeight: FontWeight.w600,
           ),
           titleSmall: base.textTheme.titleSmall?.copyWith(
-            fontFamily: 'Nunito',
-            fontWeight: FontWeight.w700,
+            fontFamily: _font,
+            fontWeight: FontWeight.w600,
           ),
           bodyLarge: base.textTheme.bodyLarge?.copyWith(
-            fontFamily: 'Nunito',
-            height: 1.45,
+            fontFamily: _font,
+            height: 1.5,
           ),
           bodyMedium: base.textTheme.bodyMedium?.copyWith(
-            fontFamily: 'Nunito',
-            height: 1.4,
+            fontFamily: _font,
+            height: 1.5,
           ),
           bodySmall: base.textTheme.bodySmall?.copyWith(
-            fontFamily: 'Nunito',
-            height: 1.35,
+            fontFamily: _font,
+            height: 1.45,
           ),
           labelLarge: base.textTheme.labelLarge?.copyWith(
-            fontFamily: 'Nunito',
-            fontWeight: FontWeight.w700,
+            fontFamily: _font,
+            fontWeight: FontWeight.w600,
             letterSpacing: 0,
           ),
           labelMedium: base.textTheme.labelMedium?.copyWith(
-            fontFamily: 'Nunito',
-            fontWeight: FontWeight.w700,
+            fontFamily: _font,
+            fontWeight: FontWeight.w600,
           ),
           labelSmall: base.textTheme.labelSmall?.copyWith(
-            fontFamily: 'Nunito',
-            fontWeight: FontWeight.w700,
+            fontFamily: _font,
+            fontWeight: FontWeight.w600,
           ),
         );
+
+    final buttonShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(16),
+    );
 
     return base.copyWith(
       textTheme: textTheme,
@@ -207,122 +254,138 @@ class AppTheme {
       cardTheme: CardThemeData(
         color: scheme.surface,
         surfaceTintColor: Colors.transparent,
-        elevation: 0,
+        elevation: isDark ? 0 : 1.5,
+        shadowColor: const Color(0x1A0F1729),
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(26),
+          borderRadius: BorderRadius.circular(24),
           side: BorderSide(
-            color: scheme.outlineVariant.withValues(alpha: 0.55),
+            color: isDark
+                ? scheme.outlineVariant
+                : scheme.outlineVariant.withValues(alpha: 0.0),
           ),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: scheme.surfaceContainerHighest.withValues(
-          alpha: scheme.brightness == Brightness.light ? 0.58 : 0.5,
-        ),
+        fillColor: isDark
+            ? scheme.surfaceContainerHigh
+            : scheme.surfaceContainerHigh.withValues(alpha: 0.7),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 18,
-          vertical: 17,
+          horizontal: 16,
+          vertical: 16,
         ),
         hintStyle: TextStyle(color: scheme.onSurfaceVariant),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: BorderSide.none,
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(
+            color: isDark
+                ? Colors.transparent
+                : scheme.outlineVariant.withValues(alpha: 0.9),
+          ),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(color: scheme.primary, width: 1.6),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(color: scheme.error, width: 1.2),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(color: scheme.error, width: 1.6),
         ),
         labelStyle: TextStyle(color: scheme.onSurfaceVariant),
         floatingLabelStyle: TextStyle(
           color: scheme.primary,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
         ),
         helperStyle: TextStyle(color: scheme.onSurfaceVariant),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: scheme.primary,
-          foregroundColor: scheme.onPrimary,
-          disabledBackgroundColor: scheme.primary.withValues(alpha: 0.4),
-          disabledForegroundColor: scheme.onPrimary.withValues(alpha: 0.8),
-          minimumSize: const Size(0, 56),
-          shape: const StadiumBorder(),
+          backgroundColor: isDark ? AppPalette.blue : AppPalette.navy,
+          foregroundColor: Colors.white,
+          disabledBackgroundColor: (isDark ? AppPalette.blue : AppPalette.navy)
+              .withValues(alpha: 0.4),
+          disabledForegroundColor: Colors.white.withValues(alpha: 0.8),
+          minimumSize: const Size(0, 54),
+          shape: buttonShape,
           textStyle: textTheme.labelLarge?.copyWith(
-            fontWeight: FontWeight.w800,
-            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            fontSize: 15,
           ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: scheme.onSurface,
-          minimumSize: const Size(0, 56),
-          shape: const StadiumBorder(),
-          side: BorderSide(color: scheme.outlineVariant, width: 1.4),
-          textStyle: textTheme.labelLarge?.copyWith(fontSize: 15),
+          minimumSize: const Size(0, 54),
+          shape: buttonShape,
+          side: BorderSide(color: scheme.outlineVariant, width: 1.3),
+          textStyle: textTheme.labelLarge?.copyWith(fontSize: 14),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: scheme.primary,
-          textStyle: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800),
-          shape: const StadiumBorder(),
+          textStyle: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       ),
       chipTheme: base.chipTheme.copyWith(
-        backgroundColor: scheme.surface,
-        selectedColor: scheme.primary,
+        backgroundColor: isDark ? scheme.surfaceContainerHigh : scheme.surface,
+        selectedColor: isDark ? AppPalette.blue : scheme.primary,
         disabledColor: scheme.surfaceContainerHighest,
         side: BorderSide(
-          color: scheme.outlineVariant.withValues(alpha: 0.7),
+          color: isDark
+              ? scheme.outlineVariant
+              : scheme.outlineVariant.withValues(alpha: 0.9),
         ),
         shape: const StadiumBorder(),
         labelStyle: textTheme.labelMedium?.copyWith(
           color: scheme.onSurface,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
         ),
         secondaryLabelStyle: textTheme.labelMedium?.copyWith(
-          color: scheme.onPrimary,
-          fontWeight: FontWeight.w800,
+          color: Colors.white,
+          fontWeight: FontWeight.w600,
         ),
-        checkmarkColor: scheme.onPrimary,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        checkmarkColor: Colors.white,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
-          minimumSize: const WidgetStatePropertyAll(Size(0, 48)),
+          minimumSize: const WidgetStatePropertyAll(Size(0, 46)),
           padding: const WidgetStatePropertyAll(
             EdgeInsets.symmetric(horizontal: 14),
           ),
           side: WidgetStatePropertyAll(
-            BorderSide(color: scheme.outlineVariant),
+            BorderSide(
+              color: isDark
+                  ? scheme.outlineVariant
+                  : scheme.outlineVariant.withValues(alpha: 0.9),
+            ),
           ),
           backgroundColor: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.selected)) return scheme.primary;
-            return scheme.surface;
+            if (states.contains(WidgetState.selected)) {
+              return isDark ? AppPalette.blue : scheme.primary;
+            }
+            return isDark ? scheme.surfaceContainerHigh : scheme.surface;
           }),
           foregroundColor: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.selected)) {
-              return scheme.onPrimary;
-            }
+            if (states.contains(WidgetState.selected)) return Colors.white;
             return scheme.onSurfaceVariant;
           }),
           textStyle: WidgetStatePropertyAll(
-            textTheme.labelLarge?.copyWith(fontSize: 14),
+            textTheme.labelLarge?.copyWith(fontSize: 13),
           ),
         ),
       ),
@@ -330,38 +393,36 @@ class AppTheme {
         height: 72,
         backgroundColor: scheme.surface,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: scheme.primary,
+        indicatorColor: scheme.primaryContainer,
         labelTextStyle: WidgetStatePropertyAll(
-          textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
+          textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
         ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: scheme.primary,
-        foregroundColor: scheme.onPrimary,
-        elevation: 3,
-        highlightElevation: 3,
-        shape: const StadiumBorder(),
+        backgroundColor: isDark ? AppPalette.blue : AppPalette.navy,
+        foregroundColor: Colors.white,
+        elevation: 6,
+        highlightElevation: 6,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+        ),
         extendedTextStyle: textTheme.labelLarge?.copyWith(
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w600,
         ),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: scheme.brightness == Brightness.light
-            ? AppPalette.ink
-            : AppPalette.darkInk,
+        backgroundColor: isDark ? AppPalette.darkInk : AppPalette.navy,
         contentTextStyle: textTheme.bodyMedium?.copyWith(
-          color: scheme.brightness == Brightness.light
-              ? AppPalette.cream
-              : AppPalette.ink,
-          fontWeight: FontWeight.w600,
+          color: isDark ? AppPalette.navy : Colors.white,
+          fontWeight: FontWeight.w500,
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: scheme.surface,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         titleTextStyle: textTheme.titleLarge,
       ),
       bottomSheetTheme: BottomSheetThemeData(
@@ -369,18 +430,22 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         modalBackgroundColor: scheme.surface,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
       ),
       dividerTheme: DividerThemeData(
-        color: scheme.outlineVariant.withValues(alpha: 0.6),
+        color: scheme.outlineVariant.withValues(alpha: 0.7),
         thickness: 1,
         space: 1,
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: scheme.primary,
-        linearTrackColor: scheme.surfaceContainerHighest,
-        circularTrackColor: scheme.surfaceContainerHighest,
+        linearTrackColor: isDark
+            ? scheme.surfaceContainerHigh
+            : AppPalette.boneDeep,
+        circularTrackColor: isDark
+            ? scheme.surfaceContainerHigh
+            : AppPalette.boneDeep,
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
@@ -388,7 +453,9 @@ class AppTheme {
           return scheme.surface;
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) return scheme.primary;
+          if (states.contains(WidgetState.selected)) {
+            return isDark ? AppPalette.blue : scheme.primary;
+          }
           return scheme.surfaceContainerHighest;
         }),
         trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
@@ -406,15 +473,11 @@ class AppTheme {
       ),
       tooltipTheme: TooltipThemeData(
         decoration: BoxDecoration(
-          color: scheme.brightness == Brightness.light
-              ? AppPalette.ink
-              : AppPalette.darkInk,
+          color: isDark ? AppPalette.darkInk : AppPalette.navy,
           borderRadius: BorderRadius.circular(10),
         ),
         textStyle: textTheme.labelSmall?.copyWith(
-          color: scheme.brightness == Brightness.light
-              ? AppPalette.cream
-              : AppPalette.ink,
+          color: isDark ? AppPalette.navy : Colors.white,
         ),
       ),
       textSelectionTheme: TextSelectionThemeData(

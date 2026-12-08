@@ -177,15 +177,18 @@ class _GreetingHeader extends StatelessWidget {
               width: 52,
               height: 52,
               decoration: BoxDecoration(
-                color: AppPalette.coralSoft,
+                color: AppPalette.blueSoft,
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: Colors.white, width: 2),
+                border: Border.all(
+                  color: theme.colorScheme.surface,
+                  width: 2,
+                ),
               ),
               alignment: Alignment.center,
               child: Text(
                 initial,
                 style: theme.textTheme.titleLarge?.copyWith(
-                  color: AppPalette.coralDark,
+                  color: AppPalette.blueInk,
                   fontSize: 22,
                 ),
               ),
@@ -199,7 +202,10 @@ class _GreetingHeader extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppPalette.mint,
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppPalette.cream, width: 2.4),
+                  border: Border.all(
+                    color: theme.scaffoldBackgroundColor,
+                    width: 2.4,
+                  ),
                 ),
               ),
             ),
@@ -238,13 +244,13 @@ class _RecentTransactionsCard extends StatelessWidget {
                   width: 38,
                   height: 38,
                   decoration: BoxDecoration(
-                    color: AppPalette.skySoft,
+                    color: AppPalette.blueSoft,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Icon(
                     Icons.receipt_long_rounded,
                     size: 20,
-                    color: AppPalette.sky,
+                    color: AppPalette.blue,
                   ),
                 ),
                 const SizedBox(width: 11),
@@ -387,7 +393,7 @@ class _ErrorCard extends StatelessWidget {
               width: 52,
               height: 52,
               decoration: BoxDecoration(
-                color: AppPalette.coralSoft,
+                color: AppPalette.dangerSoft,
                 borderRadius: BorderRadius.circular(18),
               ),
               child: Icon(

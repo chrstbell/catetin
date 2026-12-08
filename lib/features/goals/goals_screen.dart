@@ -37,12 +37,12 @@ class GoalsScreen extends ConsumerWidget {
                   width: 46,
                   height: 46,
                   decoration: BoxDecoration(
-                    color: AppPalette.lemonSoft,
+                    color: AppPalette.blueSoft,
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: const Icon(
                     Icons.flag_rounded,
-                    color: AppPalette.lemonInk,
+                    color: AppPalette.blue,
                     size: 23,
                   ),
                 ),
@@ -113,18 +113,28 @@ class _GoalProgressCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final ink = isDark ? Colors.white : AppPalette.navy;
+    final sub = isDark ? AppPalette.darkBlueInk : AppPalette.blueInk;
+    final tile = isDark
+        ? Colors.white.withValues(alpha: 0.10)
+        : Colors.white.withValues(alpha: 0.82);
     final hasTarget = summary.savingsTarget > 0;
     final percent = summary.savingsProgress;
     final surplus = summary.net >= 0;
+    final statusColor = surplus
+        ? (isDark ? AppPalette.mint : AppPalette.mintInk)
+        : (isDark ? AppPalette.peach : AppPalette.peachInk);
 
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(
-          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.55),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: AppPalette.heroGradient(theme.brightness),
         ),
+        borderRadius: BorderRadius.circular(28),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -135,7 +145,7 @@ class _GoalProgressCard extends StatelessWidget {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: surplus ? AppPalette.mintSoft : AppPalette.coralSoft,
+                  color: tile,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
@@ -143,14 +153,14 @@ class _GoalProgressCard extends StatelessWidget {
                       ? Icons.trending_up_rounded
                       : Icons.trending_down_rounded,
                   size: 19,
-                  color: surplus ? AppPalette.mintInk : AppPalette.coralDark,
+                  color: statusColor,
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   'Posisi bulan ini',
-                  style: theme.textTheme.titleMedium,
+                  style: theme.textTheme.titleMedium?.copyWith(color: ink),
                 ),
               ),
               Container(
@@ -159,16 +169,14 @@ class _GoalProgressCard extends StatelessWidget {
                   vertical: 5,
                 ),
                 decoration: BoxDecoration(
-                  color: surplus ? AppPalette.mintSoft : AppPalette.coralSoft,
+                  color: tile,
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
                   surplus ? 'Surplus' : 'Defisit',
                   style: theme.textTheme.labelSmall?.copyWith(
-                    color: surplus
-                        ? AppPalette.mintInk
-                        : AppPalette.coralDark,
-                    fontWeight: FontWeight.w800,
+                    color: statusColor,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -177,20 +185,18 @@ class _GoalProgressCard extends StatelessWidget {
           const SizedBox(height: 14),
           Text(
             formatRupiah(summary.net),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: theme.textTheme.headlineMedium?.copyWith(
-              fontSize: 32,
-              color: surplus
-                  ? theme.colorScheme.onSurface
-                  : theme.colorScheme.error,
+              fontSize: 31,
+              color: surplus ? ink : statusColor,
             ),
           ),
           Text(
             hasTarget
                 ? 'Tabungan aktual dari target ${formatRupiah(summary.savingsTarget)}'
                 : 'Tabungan aktual bulan ini',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+            style: theme.textTheme.bodySmall?.copyWith(color: sub),
           ),
           if (hasTarget) ...[
             const SizedBox(height: 12),
@@ -199,26 +205,22 @@ class _GoalProgressCard extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: percent.clamp(0, 1).toDouble(),
                 minHeight: 10,
-                backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                color: AppPalette.mint,
+                backgroundColor: Colors.white.withValues(alpha: 0.55),
+                color: theme.colorScheme.primary,
               ),
             ),
             const SizedBox(height: 6),
             Text(
               '${formatPercent(percent * 100)} dari target',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
+              style: theme.textTheme.bodySmall?.copyWith(color: sub),
             ),
           ],
           const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceContainerHighest.withValues(
-                alpha: 0.4,
-              ),
-              borderRadius: BorderRadius.circular(20),
+              color: tile,
+              borderRadius: BorderRadius.circular(18),
             ),
             child: Row(
               children: [
@@ -226,14 +228,18 @@ class _GoalProgressCard extends StatelessWidget {
                   child: _Stat(
                     label: 'Pemasukan',
                     value: formatRupiah(summary.income),
-                    color: AppPalette.green,
+                    color: isDark ? AppPalette.mint : AppPalette.mintInk,
+                    ink: ink,
+                    sub: sub,
                   ),
                 ),
                 Expanded(
                   child: _Stat(
                     label: 'Pengeluaran',
                     value: formatRupiah(summary.expense),
-                    color: AppPalette.coral,
+                    color: isDark ? AppPalette.peach : AppPalette.peachInk,
+                    ink: ink,
+                    sub: sub,
                   ),
                 ),
                 if (summary.safeToSpend != null)
@@ -241,7 +247,9 @@ class _GoalProgressCard extends StatelessWidget {
                     child: _Stat(
                       label: 'Aman/hari',
                       value: formatRupiah(summary.safeToSpend!),
-                      color: AppPalette.sky,
+                      color: isDark ? AppPalette.blueSoft : AppPalette.blue,
+                      ink: ink,
+                      sub: sub,
                     ),
                   ),
               ],
@@ -258,11 +266,15 @@ class _Stat extends StatelessWidget {
     required this.label,
     required this.value,
     required this.color,
+    required this.ink,
+    required this.sub,
   });
 
   final String label;
   final String value;
   final Color color;
+  final Color ink;
+  final Color sub;
 
   @override
   Widget build(BuildContext context) {
@@ -283,9 +295,7 @@ class _Stat extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
+                style: theme.textTheme.labelSmall?.copyWith(color: sub),
               ),
             ),
           ],
@@ -296,7 +306,8 @@ class _Stat extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: theme.textTheme.labelMedium?.copyWith(
-            fontWeight: FontWeight.w800,
+            color: ink,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ],
