@@ -173,6 +173,12 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
                               showCheckmark: true,
                               label: Text(
                                 '${formatMonthShort(month)} ${(month.year % 100).toString().padLeft(2, '0')}',
+                                style: TextStyle(
+                                  color: selected
+                                      ? Colors.white
+                                      : theme.colorScheme.onSurface,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                               tooltip: formatMonth(month),
                               onSelected: (_) => _toggleMonth(month),

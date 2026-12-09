@@ -10,6 +10,7 @@ import '../../data/models/profile.dart';
 import '../../data/notifications/push_service.dart';
 import '../../providers/app_providers.dart';
 import '../../shared/widgets/confirm_dialog.dart';
+import '../../shared/widgets/update_prompt.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -114,7 +115,7 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                     title: const Text('Widget homescreen'),
                     subtitle: const Text(
-                      'Total pengeluaran & target hemat bulan ini.',
+                      'Versi panjang dan versi kotak ringkas.',
                     ),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => _pinWidget(context),
@@ -172,25 +173,35 @@ class SettingsScreen extends ConsumerWidget {
                     subtitle: const Text(
                       'Pencatat pengeluaran bulanan dengan pembanding antar bulan.',
                     ),
-                    trailing: FutureBuilder<PackageInfo>(
-                      future: PackageInfo.fromPlatform(),
-                      builder: (context, snapshot) => Text(
-                        'v${snapshot.data?.version ?? '—'}',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
                   ),
                   const Divider(height: 1, indent: 68),
-                  const ListTile(
-                    leading: _TileIcon(
+                  ListTile(
+                    leading: const _TileIcon(
+                      icon: Icons.system_update_alt_rounded,
+                      background: AppPalette.lilacSoft,
+                      foreground: AppPalette.lilac,
+                    ),
+                    title: const Text('Pembaruan aplikasi'),
+                    subtitle: FutureBuilder<PackageInfo>(
+                      future: PackageInfo.fromPlatform(),
+                      builder: (context, snapshot) => Text(
+                        'Versi ${snapshot.data?.version ?? '—'} · periksa sekarang',
+                      ),
+                    ),
+                    trailing: const Icon(Icons.refresh_rounded),
+                    onTap: () => checkForUpdatesManually(context),
+                  ),
+                  const Divider(height: 1, indent: 68),
+                  ListTile(
+                    leading: const _TileIcon(
                       icon: Icons.storage_rounded,
                       background: AppPalette.mintSoft,
                       foreground: AppPalette.mintInk,
                     ),
-                    title: Text('Penyimpanan'),
-                    subtitle: Text('Supabase · data terisolasi per pengguna'),
+                    title: const Text('Penyimpanan'),
+                    subtitle: const Text(
+                      'Supabase · data terisolasi per pengguna',
+                    ),
                   ),
                 ],
               ),
@@ -271,6 +282,54 @@ class SettingsScreen extends ConsumerWidget {
 
   Future<void> _pinWidget(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
+    final androidName = await showModalBottomSheet<String>(
+      context: context,
+      useRootNavigator: true,
+      useSafeArea: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 12),
+            ListTile(
+              title: Text(
+                'Pilih widget',
+                style: Theme.of(sheetContext).textTheme.titleMedium,
+              ),
+              subtitle: const Text(
+                'Tambahkan ke homescreen lewat tombol pasang.',
+              ),
+            ),
+            ListTile(
+              leading: const _TileIcon(
+                icon: Icons.view_agenda_rounded,
+                background: AppPalette.blueSoft,
+                foreground: AppPalette.blue,
+              ),
+              title: const Text('Ringkasan panjang'),
+              subtitle: const Text('Pengeluaran, pemasukan, target, dan budget.'),
+              onTap: () =>
+                  Navigator.of(sheetContext).pop(WidgetService.androidProvider),
+            ),
+            ListTile(
+              leading: const _TileIcon(
+                icon: Icons.crop_square_rounded,
+                background: AppPalette.mintSoft,
+                foreground: AppPalette.mintInk,
+              ),
+              title: const Text('Kotak ringkas'),
+              subtitle: const Text('2x2, cukup total pengeluaran dan sisa.'),
+              onTap: () => Navigator.of(
+                sheetContext,
+              ).pop(WidgetService.androidSquareProvider),
+            ),
+            const SizedBox(height: 12),
+          ],
+        ),
+      ),
+    );
+    if (androidName == null) return;
+
     try {
       final supported = await HomeWidget.isRequestPinWidgetSupported();
       if (supported != true) {
@@ -284,9 +343,7 @@ class SettingsScreen extends ConsumerWidget {
         );
         return;
       }
-      await HomeWidget.requestPinWidget(
-        androidName: WidgetService.androidProvider,
-      );
+      await HomeWidget.requestPinWidget(androidName: androidName);
     } catch (error) {
       messenger.showSnackBar(
         SnackBar(content: Text('Gagal memasang widget: $error')),
@@ -299,33 +356,12 @@ class SettingsScreen extends ConsumerWidget {
     WidgetRef ref,
     Profile? profile,
   ) async {
-    final controller = TextEditingController(text: profile?.displayName ?? '');
     final result = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Nama tampilan'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(hintText: 'Nama kamu'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Batal'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(controller.text.trim()),
-            child: const Text('Simpan'),
-          ),
-        ],
-      ),
+      builder: (context) =>
+          _RenameDialog(initialName: profile?.displayName ?? ''),
     );
-    if (result == null || result.isEmpty) {
-      controller.dispose();
-      return;
-    }
+    if (result == null || result.isEmpty) return;
     try {
       await ref.read(profileRepositoryProvider).updateDisplayName(result);
       ref.invalidate(profileProvider);
@@ -335,8 +371,6 @@ class SettingsScreen extends ConsumerWidget {
           context,
         ).showSnackBar(SnackBar(content: Text('Gagal menyimpan nama: $error')));
       }
-    } finally {
-      controller.dispose();
     }
   }
 
@@ -353,6 +387,55 @@ class SettingsScreen extends ConsumerWidget {
     ref.invalidate(pushEnabledProvider);
     await WidgetService.clear();
     await ref.read(authRepositoryProvider).signOut();
+  }
+}
+
+class _RenameDialog extends StatefulWidget {
+  const _RenameDialog({required this.initialName});
+
+  final String initialName;
+
+  @override
+  State<_RenameDialog> createState() => _RenameDialogState();
+}
+
+class _RenameDialogState extends State<_RenameDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialName);
+  }
+
+  @override
+  void dispose() {
+    // Controller dimiliki dialog agar baru dilepas setelah animasi tutup selesai.
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Nama tampilan'),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        textCapitalization: TextCapitalization.words,
+        decoration: const InputDecoration(hintText: 'Nama kamu'),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Batal'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
+          child: const Text('Simpan'),
+        ),
+      ],
+    );
   }
 }
 

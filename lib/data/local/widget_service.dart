@@ -9,6 +9,7 @@ class WidgetService {
 
   // home_widget menempelkan applicationId secara otomatis, jadi cukup nama kelas.
   static const String androidProvider = 'DuitWidgetProvider';
+  static const String androidSquareProvider = 'DuitWidgetSquareProvider';
 
   static const String keyMonth = 'duit_month';
   static const String keySpent = 'duit_spent';
@@ -31,6 +32,7 @@ class WidgetService {
       await HomeWidget.saveWidgetData<String>(keyCaption, 'Buka aplikasi');
       await HomeWidget.saveWidgetData<int>(keyProgress, 0);
       await HomeWidget.updateWidget(androidName: androidProvider);
+      await HomeWidget.updateWidget(androidName: androidSquareProvider);
     } catch (_) {}
   }
 
@@ -76,6 +78,7 @@ class WidgetService {
         (summary.savingsProgress * 100).clamp(0, 100).round(),
       );
       await HomeWidget.updateWidget(androidName: androidProvider);
+      await HomeWidget.updateWidget(androidName: androidSquareProvider);
     } catch (_) {
       // Widget tidak tersedia (mis. saat unit test) — abaikan.
     }

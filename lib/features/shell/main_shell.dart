@@ -9,6 +9,7 @@ import '../../core/app_theme.dart';
 import '../../data/local/widget_service.dart';
 import '../../data/notifications/push_service.dart';
 import '../../providers/app_providers.dart';
+import '../../shared/widgets/update_prompt.dart';
 
 class MainShell extends ConsumerStatefulWidget {
   const MainShell({super.key, required this.navigationShell});
@@ -66,6 +67,7 @@ class _MainShellState extends ConsumerState<MainShell>
     }
     await _flushPending();
     await _syncWidget();
+    if (mounted) unawaited(autoCheckForUpdates(context));
   }
 
   Future<void> _flushPending() async {
