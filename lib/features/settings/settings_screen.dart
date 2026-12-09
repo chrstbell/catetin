@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../core/app_theme.dart';
+import '../../core/storage_info.dart';
 import '../../data/local/widget_service.dart';
 import '../../data/models/profile.dart';
 import '../../data/notifications/push_service.dart';
@@ -68,7 +69,7 @@ class SettingsScreen extends ConsumerWidget {
             const SizedBox(height: 16),
             _ProfileCard(
               profile: profile,
-              onEdit: () => _editName(context, ref, profile),
+              onEdit: () => context.push('/account'),
             ),
             const SizedBox(height: 18),
             _SectionLabel(label: 'Preferensi'),
@@ -115,7 +116,7 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                     title: const Text('Widget homescreen'),
                     subtitle: const Text(
-                      'Versi panjang dan versi kotak ringkas.',
+                      'Versi panjang dan versi ringkas 1x1.',
                     ),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => _pinWidget(context),
@@ -192,17 +193,7 @@ class SettingsScreen extends ConsumerWidget {
                     onTap: () => checkForUpdatesManually(context),
                   ),
                   const Divider(height: 1, indent: 68),
-                  ListTile(
-                    leading: const _TileIcon(
-                      icon: Icons.storage_rounded,
-                      background: AppPalette.mintSoft,
-                      foreground: AppPalette.mintInk,
-                    ),
-                    title: const Text('Penyimpanan'),
-                    subtitle: const Text(
-                      'Supabase · data terisolasi per pengguna',
-                    ),
-                  ),
+                  const _StorageTile(),
                 ],
               ),
             ),
@@ -217,15 +208,6 @@ class SettingsScreen extends ConsumerWidget {
               ),
               icon: const Icon(Icons.logout_rounded),
               label: const Text('Keluar dari akun'),
-            ),
-            const SizedBox(height: 10),
-            Center(
-              child: Text(
-                'Dibuat dengan Flutter & Supabase',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
             ),
           ],
         ),
@@ -262,6 +244,9 @@ class SettingsScreen extends ConsumerWidget {
                 title: Text(
                   'Tema',
                   style: Theme.of(context).textTheme.titleMedium,
+                ),
+                subtitle: const Text(
+                  'Ikuti sistem memakai warna wallpaper HP (Android 12+).',
                 ),
               ),
               for (final mode in ThemeMode.values)
@@ -318,7 +303,7 @@ class SettingsScreen extends ConsumerWidget {
                 foreground: AppPalette.mintInk,
               ),
               title: const Text('Kotak ringkas'),
-              subtitle: const Text('2x2, cukup total pengeluaran dan sisa.'),
+              subtitle: const Text('1x1, cukup total pengeluaran.'),
               onTap: () => Navigator.of(
                 sheetContext,
               ).pop(WidgetService.androidSquareProvider),
@@ -351,29 +336,6 @@ class SettingsScreen extends ConsumerWidget {
     }
   }
 
-  Future<void> _editName(
-    BuildContext context,
-    WidgetRef ref,
-    Profile? profile,
-  ) async {
-    final result = await showDialog<String>(
-      context: context,
-      builder: (context) =>
-          _RenameDialog(initialName: profile?.displayName ?? ''),
-    );
-    if (result == null || result.isEmpty) return;
-    try {
-      await ref.read(profileRepositoryProvider).updateDisplayName(result);
-      ref.invalidate(profileProvider);
-    } catch (error) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Gagal menyimpan nama: $error')));
-      }
-    }
-  }
-
   Future<void> _signOut(BuildContext context, WidgetRef ref) async {
     final confirmed = await confirmAction(
       context,
@@ -387,55 +349,6 @@ class SettingsScreen extends ConsumerWidget {
     ref.invalidate(pushEnabledProvider);
     await WidgetService.clear();
     await ref.read(authRepositoryProvider).signOut();
-  }
-}
-
-class _RenameDialog extends StatefulWidget {
-  const _RenameDialog({required this.initialName});
-
-  final String initialName;
-
-  @override
-  State<_RenameDialog> createState() => _RenameDialogState();
-}
-
-class _RenameDialogState extends State<_RenameDialog> {
-  late final TextEditingController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController(text: widget.initialName);
-  }
-
-  @override
-  void dispose() {
-    // Controller dimiliki dialog agar baru dilepas setelah animasi tutup selesai.
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Nama tampilan'),
-      content: TextField(
-        controller: _controller,
-        autofocus: true,
-        textCapitalization: TextCapitalization.words,
-        decoration: const InputDecoration(hintText: 'Nama kamu'),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Batal'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
-          child: const Text('Simpan'),
-        ),
-      ],
-    );
   }
 }
 
@@ -523,7 +436,7 @@ class _ProfileCard extends StatelessWidget {
               ),
             ),
             IconButton(
-              tooltip: 'Ubah nama',
+              tooltip: 'Ubah akun',
               onPressed: onEdit,
               icon: const Icon(Icons.edit_rounded),
             ),
@@ -589,6 +502,64 @@ class _TileIcon extends StatelessWidget {
         borderRadius: BorderRadius.circular(13),
       ),
       child: Icon(icon, color: foreground, size: 20),
+    );
+  }
+}
+
+/// Menampilkan ukuran aplikasi + data + cache yang benar-benar terpakai
+/// di penyimpanan HP, dihitung ulang saat ditekan.
+class _StorageTile extends StatefulWidget {
+  const _StorageTile();
+
+  @override
+  State<_StorageTile> createState() => _StorageTileState();
+}
+
+class _StorageTileState extends State<_StorageTile> {
+  late Future<AppStorageInfo> _future;
+
+  @override
+  void initState() {
+    super.initState();
+    _future = StorageService.measure();
+  }
+
+  void _refresh() {
+    setState(() => _future = StorageService.measure());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return FutureBuilder<AppStorageInfo>(
+      future: _future,
+      builder: (context, snapshot) {
+        final info = snapshot.data;
+        return ListTile(
+          leading: const _TileIcon(
+            icon: Icons.sd_storage_rounded,
+            background: AppPalette.mintSoft,
+            foreground: AppPalette.mintInk,
+          ),
+          title: const Text('Penyimpanan aplikasi'),
+          subtitle: info == null
+              ? const Text('Menghitung ukuran...')
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('${info.totalLabel} terpakai di HP'),
+                    Text(
+                      info.breakdown,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+          trailing: const Icon(Icons.refresh_rounded),
+          onTap: _refresh,
+        );
+      },
     );
   }
 }

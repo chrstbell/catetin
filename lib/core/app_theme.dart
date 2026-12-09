@@ -85,10 +85,58 @@ class AppTheme {
 
   static const String _font = 'Poppins';
 
-  static ThemeData light() => _build(_lightScheme(), AppPalette.bone);
+  static ThemeData light({ColorScheme? dynamicScheme}) => _build(
+    dynamicScheme == null
+        ? _lightScheme()
+        : _dynamic(_lightScheme(), dynamicScheme),
+    dynamicScheme?.surface ?? AppPalette.bone,
+    isDynamic: dynamicScheme != null,
+  );
 
-  static ThemeData dark() =>
-      _build(_darkScheme(), AppPalette.darkBackground);
+  static ThemeData dark({ColorScheme? dynamicScheme}) => _build(
+    dynamicScheme == null
+        ? _darkScheme()
+        : _dynamic(_darkScheme(), dynamicScheme),
+    dynamicScheme?.surface ?? AppPalette.darkBackground,
+    isDynamic: dynamicScheme != null,
+  );
+
+  /// Mengganti warna aksen dan permukaan bawaan aplikasi dengan palet
+  /// Material You dari wallpaper perangkat (Android 12+).
+  static ColorScheme _dynamic(ColorScheme base, ColorScheme system) =>
+      base.copyWith(
+        primary: system.primary,
+        onPrimary: system.onPrimary,
+        primaryContainer: system.primaryContainer,
+        onPrimaryContainer: system.onPrimaryContainer,
+        secondary: system.secondary,
+        onSecondary: system.onSecondary,
+        secondaryContainer: system.secondaryContainer,
+        onSecondaryContainer: system.onSecondaryContainer,
+        tertiary: system.tertiary,
+        onTertiary: system.onTertiary,
+        tertiaryContainer: system.tertiaryContainer,
+        onTertiaryContainer: system.onTertiaryContainer,
+        error: system.error,
+        onError: system.onError,
+        errorContainer: system.errorContainer,
+        onErrorContainer: system.onErrorContainer,
+        // Kartu memakai surfaceContainerLow agar tetap terlihat terpisah
+        // dari latar yang memakai warna surface sistem.
+        surface: system.surfaceContainerLow,
+        onSurface: system.onSurface,
+        onSurfaceVariant: system.onSurfaceVariant,
+        surfaceContainerLowest: system.surfaceContainerLowest,
+        surfaceContainerLow: system.surfaceContainerLow,
+        surfaceContainer: system.surfaceContainer,
+        surfaceContainerHigh: system.surfaceContainerHigh,
+        surfaceContainerHighest: system.surfaceContainerHighest,
+        outline: system.outline,
+        outlineVariant: system.outlineVariant,
+        inverseSurface: system.inverseSurface,
+        onInverseSurface: system.onInverseSurface,
+        inversePrimary: system.inversePrimary,
+      );
 
   static ColorScheme _lightScheme() => const ColorScheme(
     brightness: Brightness.light,
@@ -160,8 +208,16 @@ class AppTheme {
     inversePrimary: AppPalette.blue,
   );
 
-  static ThemeData _build(ColorScheme scheme, Color background) {
+  static ThemeData _build(
+    ColorScheme scheme,
+    Color background, {
+    bool isDynamic = false,
+  }) {
     final isDark = scheme.brightness == Brightness.dark;
+    final strong = isDynamic
+        ? scheme.primary
+        : (isDark ? AppPalette.blue : AppPalette.navy);
+    final onStrong = isDynamic ? scheme.onPrimary : Colors.white;
     final base = ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
@@ -309,11 +365,10 @@ class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: isDark ? AppPalette.blue : AppPalette.navy,
-          foregroundColor: Colors.white,
-          disabledBackgroundColor: (isDark ? AppPalette.blue : AppPalette.navy)
-              .withValues(alpha: 0.4),
-          disabledForegroundColor: Colors.white.withValues(alpha: 0.8),
+          backgroundColor: strong,
+          foregroundColor: onStrong,
+          disabledBackgroundColor: strong.withValues(alpha: 0.4),
+          disabledForegroundColor: onStrong.withValues(alpha: 0.8),
           minimumSize: const Size(0, 54),
           shape: buttonShape,
           textStyle: textTheme.labelLarge?.copyWith(
@@ -399,8 +454,8 @@ class AppTheme {
         ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: isDark ? AppPalette.blue : AppPalette.navy,
-        foregroundColor: Colors.white,
+        backgroundColor: strong,
+        foregroundColor: onStrong,
         elevation: 6,
         highlightElevation: 6,
         shape: RoundedRectangleBorder(
@@ -412,9 +467,13 @@ class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: isDark ? AppPalette.darkInk : AppPalette.navy,
+        backgroundColor: isDynamic
+            ? scheme.inverseSurface
+            : (isDark ? AppPalette.darkInk : AppPalette.navy),
         contentTextStyle: textTheme.bodyMedium?.copyWith(
-          color: isDark ? AppPalette.navy : Colors.white,
+          color: isDynamic
+              ? scheme.onInverseSurface
+              : (isDark ? AppPalette.navy : Colors.white),
           fontWeight: FontWeight.w500,
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

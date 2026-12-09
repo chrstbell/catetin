@@ -12,9 +12,44 @@ import java.io.File
 
 class MainActivity : FlutterActivity() {
     private val updateChannel = "duit_bulanan/update"
+    private val storageChannel = "duit_bulanan/storage"
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, storageChannel)
+            .setMethodCallHandler { call, result ->
+                if (call.method != "appStorage") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                // Hitung di background supaya folder cache yang besar tidak
+                // membuat UI tersendat.
+                Thread {
+                    try {
+                        val dataDir = File(applicationInfo.dataDir)
+                        val apkBytes = File(applicationInfo.sourceDir).length()
+                        val cacheBytes = dirBytes(cacheDir) + dirBytes(File(dataDir, "code_cache"))
+                        val dataBytes = dirBytes(File(dataDir, "files")) +
+                            dirBytes(File(dataDir, "databases")) +
+                            dirBytes(File(dataDir, "shared_prefs")) +
+                            dirBytes(File(dataDir, "no_backup"))
+                        runOnUiThread {
+                            result.success(
+                                mapOf(
+                                    "app" to apkBytes,
+                                    "data" to dataBytes,
+                                    "cache" to cacheBytes,
+                                ),
+                            )
+                        }
+                    } catch (error: Exception) {
+                        runOnUiThread {
+                            result.error("storage_failed", error.message, null)
+                        }
+                    }
+                }.start()
+            }
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, updateChannel)
             .setMethodCallHandler { call, result ->
@@ -78,5 +113,11 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    private fun dirBytes(file: File?): Long {
+        if (file == null || !file.exists()) return 0L
+        if (file.isFile) return file.length()
+        return file.listFiles()?.sumOf { dirBytes(it) } ?: 0L
     }
 }

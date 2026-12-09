@@ -13,6 +13,7 @@ class WidgetService {
 
   static const String keyMonth = 'duit_month';
   static const String keySpent = 'duit_spent';
+  static const String keySpentCompact = 'duit_spent_compact';
   static const String keyIncome = 'duit_income';
   static const String keyGoal = 'duit_goal';
   static const String keySaved = 'duit_saved';
@@ -26,6 +27,7 @@ class WidgetService {
     try {
       await HomeWidget.saveWidgetData<String>(keyMonth, 'Belum ada data');
       await HomeWidget.saveWidgetData<String>(keySpent, 'Rp 0');
+      await HomeWidget.saveWidgetData<String>(keySpentCompact, 'Rp 0');
       await HomeWidget.saveWidgetData<String>(keyIncome, 'Rp 0');
       await HomeWidget.saveWidgetData<String>(keyGoal, 'Belum diatur');
       await HomeWidget.saveWidgetData<String>(keySaved, 'Rp 0');
@@ -62,6 +64,10 @@ class WidgetService {
       await HomeWidget.saveWidgetData<String>(
         keySpent,
         formatRupiah(summary.expense),
+      );
+      await HomeWidget.saveWidgetData<String>(
+        keySpentCompact,
+        formatCompactRupiah(summary.expense),
       );
       await HomeWidget.saveWidgetData<String>(
         keyIncome,

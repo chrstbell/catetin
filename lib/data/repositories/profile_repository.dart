@@ -30,4 +30,13 @@ class ProfileRepository {
       'display_name': displayName.trim(),
     });
   }
+
+  Future<void> updateEmail(String email) async {
+    final user = _client.auth.currentUser;
+    if (user == null) return;
+    await _client
+        .from('profiles')
+        .update({'email': email.trim()})
+        .eq('id', user.id);
+  }
 }

@@ -9,8 +9,8 @@ import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetProvider
 
 /**
- * Versi ringkas 2x2 dari widget Duit Bulanan. Hanya menampilkan total
- * pengeluaran, progres target, dan sisa budget bulan berjalan.
+ * Widget ringkas 1x1: hanya total pengeluaran bulan berjalan dan progres
+ * budget dalam satu sel homescreen.
  */
 class DuitWidgetSquareProvider : HomeWidgetProvider() {
     override fun onUpdate(
@@ -22,17 +22,8 @@ class DuitWidgetSquareProvider : HomeWidgetProvider() {
         appWidgetIds.forEach { appWidgetId ->
             val views = RemoteViews(context.packageName, R.layout.duit_widget_square).apply {
                 setTextViewText(
-                    R.id.widget_square_month,
-                    widgetData.getString("duit_month", "Bulan ini"),
-                )
-                setTextViewText(
                     R.id.widget_square_spent,
-                    widgetData.getString("duit_spent", "Rp 0"),
-                )
-                val caption = widgetData.getString("duit_caption", null)
-                setTextViewText(
-                    R.id.widget_square_caption,
-                    if (caption.isNullOrBlank()) "Buka aplikasi" else caption,
+                    widgetData.getString("duit_spent_compact", "Rp 0"),
                 )
                 setProgressBar(
                     R.id.widget_square_progress,
