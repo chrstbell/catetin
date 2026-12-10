@@ -1,44 +1,82 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_square_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_background"
-    android:gravity="center_vertical"
-    android:orientation="vertical"
-    android:paddingStart="9dp"
-    android:paddingTop="8dp"
-    android:paddingEnd="9dp"
-    android:paddingBottom="8dp">
+    android:gravity="center">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:fontFamily="sans-serif-medium"
-        android:maxLines="1"
-        android:text="Duit"
-        android:textColor="#3D6BF5"
-        android:textSize="9sp" />
-
-    <TextView
-        android:id="@+id/widget_square_spent"
+    <LinearLayout
+        android:id="@+id/widget_square_card"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:fontFamily="sans-serif-black"
-        android:maxLines="1"
-        android:text="Rp 0"
-        android:textColor="#0F1729"
-        android:textSize="14sp" />
+        android:layout_height="match_parent"
+        android:layout_gravity="center"
+        android:background="@drawable/widget_background"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="14dp">
 
-    <ProgressBar
-        android:id="@+id/widget_square_progress"
-        style="?android:attr/progressBarStyleHorizontal"
-        android:layout_width="match_parent"
-        android:layout_height="4dp"
-        android:layout_marginTop="4dp"
-        android:max="100"
-        android:progress="0"
-        android:progressBackgroundTint="#E4E9F5"
-        android:progressTint="#3D6BF5" />
-</LinearLayout>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.08"
+            android:maxLines="1"
+            android:text="PENGELUARAN"
+            android:textColor="#3D6BF5"
+            android:textSize="9sp" />
+
+        <TextView
+            android:id="@+id/widget_square_spent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:autoSizeMaxTextSize="19sp"
+            android:autoSizeMinTextSize="11sp"
+            android:autoSizeStepGranularity="1sp"
+            android:autoSizeTextType="uniform"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-black"
+            android:gravity="center_horizontal"
+            android:maxLines="1"
+            android:text="Rp 0"
+            android:textColor="#0F1729"
+            android:textSize="19sp" />
+
+        <TextView
+            android:id="@+id/widget_square_month"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center_horizontal"
+            android:maxLines="1"
+            android:text="Bulan ini"
+            android:textColor="#667085"
+            android:textSize="9sp" />
+
+        <ProgressBar
+            android:id="@+id/widget_square_progress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:layout_marginTop="10dp"
+            android:max="100"
+            android:progress="0"
+            android:progressBackgroundTint="#E4E9F5"
+            android:progressTint="#3D6BF5" />
+
+        <TextView
+            android:id="@+id/widget_square_caption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif"
+            android:gravity="center_horizontal"
+            android:maxLines="1"
+            android:text="Buka aplikasi"
+            android:textColor="#667085"
+            android:textSize="9sp" />
+    </LinearLayout>
+</FrameLayout>

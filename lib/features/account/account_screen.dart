@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -33,12 +35,16 @@ class _AccountScreenState extends ConsumerState<AccountScreen>
   String _emailTarget = '';
   String _emailCode = '';
   int _emailOtpKey = 0;
+  Timer? _emailCooldownTimer;
+  int _emailCooldown = 0;
 
   bool _passwordBusy = false;
   bool _passwordCodeSent = false;
   String _passwordTarget = '';
   String _passwordCode = '';
   int _passwordOtpKey = 0;
+  Timer? _passwordCooldownTimer;
+  int _passwordCooldown = 0;
 
   @override
   void initState() {
@@ -51,6 +57,8 @@ class _AccountScreenState extends ConsumerState<AccountScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _emailCooldownTimer?.cancel();
+    _passwordCooldownTimer?.cancel();
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
@@ -98,6 +106,41 @@ class _AccountScreenState extends ConsumerState<AccountScreen>
   static bool _validEmail(String value) =>
       RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value);
 
+  static bool _isRateLimit(AuthException error) {
+    final message = error.message.toLowerCase();
+    return message.contains('rate limit') || message.contains('too many');
+  }
+
+  void _startEmailCooldown([int seconds = 60]) {
+    _emailCooldownTimer?.cancel();
+    setState(() => _emailCooldown = seconds);
+    _emailCooldownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      setState(() {
+        _emailCooldown = _emailCooldown > 0 ? _emailCooldown - 1 : 0;
+        if (_emailCooldown == 0) timer.cancel();
+      });
+    });
+  }
+
+  void _startPasswordCooldown([int seconds = 60]) {
+    _passwordCooldownTimer?.cancel();
+    setState(() => _passwordCooldown = seconds);
+    _passwordCooldownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      setState(() {
+        _passwordCooldown = _passwordCooldown > 0 ? _passwordCooldown - 1 : 0;
+        if (_passwordCooldown == 0) timer.cancel();
+      });
+    });
+  }
+
   Future<void> _saveName() async {
     final name = _nameController.text.trim();
     if (name.isEmpty) {
@@ -136,8 +179,10 @@ class _AccountScreenState extends ConsumerState<AccountScreen>
         _emailCode = '';
         _emailOtpKey++;
       });
+      _startEmailCooldown();
       _toast('Kode dikirim ke $newEmail. Cek kotak masuk.');
     } on AuthException catch (error) {
+      if (_isRateLimit(error)) _startEmailCooldown();
       _toast(_friendlyAuthMessage(error, fallback: 'Gagal mengirim kode.'));
     } catch (error) {
       _toast('Gagal mengirim kode: $error');
@@ -196,8 +241,10 @@ class _AccountScreenState extends ConsumerState<AccountScreen>
         _passwordCode = '';
         _passwordOtpKey++;
       });
+      _startPasswordCooldown();
       _toast('Kode dikirim ke $_currentEmail. Cek kotak masuk.');
     } on AuthException catch (error) {
+      if (_isRateLimit(error)) _startPasswordCooldown();
       _toast(_friendlyAuthMessage(error, fallback: 'Gagal mengirim kode.'));
     } catch (error) {
       _toast('Gagal mengirim kode: $error');
@@ -240,7 +287,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen>
   String _friendlyAuthMessage(AuthException error, {required String fallback}) {
     final message = error.message.toLowerCase();
     if (message.contains('rate limit') || message.contains('too many')) {
-      return 'Terlalu banyak permintaan email. Coba lagi beberapa saat.';
+      return 'Batas kirim email Supabase tercapai. Pengirim bawaan hanya '
+          'boleh 2 email/jam. Tunggu ±1 jam, atau pasang SMTP sendiri di '
+          'dashboard Supabase.';
     }
     if (message.contains('expired') || message.contains('invalid')) {
       return 'Kode salah atau sudah kedaluwarsa. Kirim ulang kodenya.';
@@ -367,8 +416,14 @@ class _AccountScreenState extends ConsumerState<AccountScreen>
                     children: [
                       Expanded(
                         child: TextButton(
-                          onPressed: _emailBusy ? null : _requestEmailChange,
-                          child: const Text('Kirim ulang'),
+                          onPressed: _emailBusy || _emailCooldown > 0
+                              ? null
+                              : _requestEmailChange,
+                          child: Text(
+                            _emailCooldown > 0
+                                ? 'Tunggu $_emailCooldown dtk'
+                                : 'Kirim ulang',
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -387,10 +442,16 @@ class _AccountScreenState extends ConsumerState<AccountScreen>
                 ] else ...[
                   const SizedBox(height: 12),
                   FilledButton(
-                    onPressed: _emailBusy ? null : _requestEmailChange,
+                    onPressed: _emailBusy || _emailCooldown > 0
+                        ? null
+                        : _requestEmailChange,
                     child: _emailBusy
                         ? const _ButtonSpinner()
-                        : const Text('Kirim kode ke email baru'),
+                        : Text(
+                            _emailCooldown > 0
+                                ? 'Tunggu $_emailCooldown dtk'
+                                : 'Kirim kode ke email baru',
+                          ),
                   ),
                 ],
               ],
@@ -452,10 +513,14 @@ class _AccountScreenState extends ConsumerState<AccountScreen>
                     children: [
                       Expanded(
                         child: TextButton(
-                          onPressed: _passwordBusy
+                          onPressed: _passwordBusy || _passwordCooldown > 0
                               ? null
                               : _requestPasswordChange,
-                          child: const Text('Kirim ulang'),
+                          child: Text(
+                            _passwordCooldown > 0
+                                ? 'Tunggu $_passwordCooldown dtk'
+                                : 'Kirim ulang',
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -474,10 +539,16 @@ class _AccountScreenState extends ConsumerState<AccountScreen>
                 ] else ...[
                   const SizedBox(height: 12),
                   FilledButton(
-                    onPressed: _passwordBusy ? null : _requestPasswordChange,
+                    onPressed: _passwordBusy || _passwordCooldown > 0
+                        ? null
+                        : _requestPasswordChange,
                     child: _passwordBusy
                         ? const _ButtonSpinner()
-                        : const Text('Kirim kode verifikasi'),
+                        : Text(
+                            _passwordCooldown > 0
+                                ? 'Tunggu $_passwordCooldown dtk'
+                                : 'Kirim kode verifikasi',
+                          ),
                   ),
                 ],
               ],

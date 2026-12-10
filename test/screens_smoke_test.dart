@@ -273,8 +273,8 @@ void main() async {
     expect(find.text('Otomatis memeriksa pembaruan'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    await tester.scrollUntilVisible(find.text('Versi 1.5.0'), 300);
-    expect(find.text('Versi 1.5.0'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Versi 1.5.1'), 300);
+    expect(find.text('Versi 1.5.1'), findsOneWidget);
     expect(find.text('Catatan rilis'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

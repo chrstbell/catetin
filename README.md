@@ -23,7 +23,7 @@ Data disimpan di **Supabase** (PostgreSQL + Auth + Edge Function) sehingga bisa 
 - **Bandingkan bulan**: pilih minimal 2 bulan (tanpa batas), lihat selisih nominal/persen, rincian per kategori, dan insight otomatis.
 - **Grafik tren** 6 bulan terakhir.
 - **Notifikasi push (FCM)** saat total pengeluaran bulan ini melewati total bulan sebelumnya.
-- **Widget homescreen**: total pengeluaran bulan ini, pemasukan, progres target hemat, dan sisa budget; tersedia versi panjang 4x2 dan kotak ringkas 1x1.
+- **Widget homescreen**: total pengeluaran bulan ini, pemasukan, progres target hemat, dan sisa budget; tersedia versi panjang 4x2 dan kotak persegi 2x2.
 - **Offline-first**: transaksi saat offline masuk antrean lokal lalu dikirim otomatis ketika online.
 - **Tema terang/gelap & Material You**: mode "Ikuti sistem" memakai warna wallpaper HP (Android 12+), sedangkan Terang/Gelap tetap memakai palet biru khas aplikasi.
 - **Akun & keamanan**: ubah nama tampilan, email, dan kata sandi; perubahan email/kata sandi dikonfirmasi lewat kode OTP per digit.
@@ -77,6 +77,13 @@ Buka tab **Releases** di repository GitHub ini, lalu unduh file `duit-bulanan-vX
    - Panjang kode mengikuti **Authentication → Providers → Email →
      Email OTP Length** (proyek ini 8 digit). Kalau diubah, build ulang
      dengan `--dart-define=OTP_LENGTH=<jumlah digit>`.
+7. **Batas email bawaan Supabase hanya 2 email per jam per proyek**, jadi
+   percobaan ganti email + ganti kata sandi berturut-turut bisa kena
+   `429 / over_email_send_rate_limit`. Untuk pemakaian nyata, pasang
+   **custom SMTP** (Resend, SendGrid, Brevo, dll.) di
+   **Authentication → SMTP Settings**, lalu atur batasnya di
+   **Authentication → Rate Limits**. Aplikasi juga memberi jeda 60 detik
+   pada tombol kirim/kirim ulang untuk mencegah spam tak sengaja.
 
 ### Deploy Edge Function notifikasi
 
@@ -249,7 +256,7 @@ android/                # widget native, manifest, signing, Gradle
 
 Widget ditulis native di
 `android/app/src/main/kotlin/com/duitbulanan/duit_bulanan/DuitWidgetProvider.kt`
-(versi panjang 4x2) dan `DuitWidgetSquareProvider.kt` (versi kotak 1x1).
+(versi panjang 4x2) dan `DuitWidgetSquareProvider.kt` (kotak persegi 2x2).
 Data dikirim dari Flutter lewat `lib/data/local/widget_service.dart` dengan kunci
 `duit_month`, `duit_spent`, `duit_spent_compact`, `duit_income`, `duit_goal`,
 `duit_caption`, `duit_progress`.

@@ -14,6 +14,15 @@ class ReleaseNote {
 /// Urut dari versi terbaru. Perbarui daftar ini setiap kali versi naik.
 const List<ReleaseNote> appReleaseNotes = [
   ReleaseNote(
+    version: '1.5.1',
+    date: '10 Desember 2026',
+    items: [
+      'Widget kotak kembali ke ukuran 2x2 dan kini benar-benar persegi, bukan persegi panjang.',
+      'Tombol kirim ulang kode OTP diberi jeda 60 detik supaya tidak menabrak batas email Supabase.',
+      'Pesan saat batas email tercapai kini menjelaskan cara mengatasinya.',
+    ],
+  ),
+  ReleaseNote(
     version: '1.5.0',
     date: '10 Desember 2026',
     items: [

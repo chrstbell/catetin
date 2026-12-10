@@ -119,7 +119,7 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                     title: const Text('Widget homescreen'),
                     subtitle: const Text(
-                      'Versi panjang dan versi ringkas 1x1.',
+                      'Versi panjang dan kotak persegi 2x2.',
                     ),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => _pinWidget(context),
@@ -305,8 +305,8 @@ class SettingsScreen extends ConsumerWidget {
                 background: AppPalette.mintSoft,
                 foreground: AppPalette.mintInk,
               ),
-              title: const Text('Kotak ringkas'),
-              subtitle: const Text('1x1, cukup total pengeluaran.'),
+              title: const Text('Kotak persegi'),
+              subtitle: const Text('2x2 persegi, total pengeluaran sekilas.'),
               onTap: () => Navigator.of(
                 sheetContext,
               ).pop(WidgetService.androidSquareProvider),
