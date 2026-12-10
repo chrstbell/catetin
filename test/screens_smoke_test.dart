@@ -13,7 +13,9 @@ import 'package:duit_bulanan/features/compare/compare_screen.dart';
 import 'package:duit_bulanan/features/dashboard/dashboard_screen.dart';
 import 'package:duit_bulanan/features/dashboard/widgets/category_breakdown_card.dart';
 import 'package:duit_bulanan/features/goals/goals_screen.dart';
+import 'package:duit_bulanan/features/storage/storage_screen.dart';
 import 'package:duit_bulanan/features/transactions/transactions_screen.dart';
+import 'package:duit_bulanan/features/updates/updates_screen.dart';
 import 'package:duit_bulanan/providers/app_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -232,6 +234,48 @@ void main() async {
   testWidgets('kategori tampil tanpa overflow', (tester) async {
     await pumpScreen(tester, const CategoriesScreen());
     expect(find.text('Makan & Minum'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('penyimpanan tampil tanpa overflow', (tester) async {
+    const channel = MethodChannel('duit_bulanan/storage');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      channel,
+      (call) async {
+        if (call.method == 'appStorage') {
+          return <String, dynamic>{
+            'app': 40 * 1024 * 1024,
+            'data': 3 * 1024 * 1024,
+            'cache': 2 * 1024 * 1024,
+            'deviceTotal': 128 * 1024 * 1024 * 1024,
+          };
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      ),
+    );
+
+    await pumpScreen(tester, const StorageScreen());
+    expect(find.text('Penyimpanan'), findsOneWidget);
+    expect(find.text('Data aplikasi'), findsOneWidget);
+    expect(find.text('45 MB terpakai'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('pembaruan & catatan rilis tampil', (tester) async {
+    await pumpScreen(tester, const UpdatesScreen());
+    expect(find.text('Pembaruan'), findsOneWidget);
+    expect(find.text('Otomatis memeriksa pembaruan'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.scrollUntilVisible(find.text('Versi 1.5.0'), 300);
+    expect(find.text('Versi 1.5.0'), findsOneWidget);
+    expect(find.text('Catatan rilis'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

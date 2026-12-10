@@ -1,0 +1,73 @@
+/// Catatan rilis yang tampil di halaman Pembaruan.
+class ReleaseNote {
+  const ReleaseNote({
+    required this.version,
+    required this.date,
+    required this.items,
+  });
+
+  final String version;
+  final String date;
+  final List<String> items;
+}
+
+/// Urut dari versi terbaru. Perbarui daftar ini setiap kali versi naik.
+const List<ReleaseNote> appReleaseNotes = [
+  ReleaseNote(
+    version: '1.5.0',
+    date: '10 Desember 2026',
+    items: [
+      'Halaman Penyimpanan baru: rincian data, cache, dan APK, bisa dibersihkan langsung.',
+      'Hapus data aplikasi kini memakai konfirmasi karena akan mengeluarkan akun dan mereset pengaturan.',
+      'Halaman Pembaruan baru dengan switch pemeriksaan otomatis dan pemberitahuan versi baru.',
+      'Catatan rilis tiap versi kini bisa dibaca dari dalam aplikasi.',
+    ],
+  ),
+  ReleaseNote(
+    version: '1.4.0',
+    date: '9 Desember 2026',
+    items: [
+      'Mode tema "Ikuti sistem" kini memakai warna wallpaper HP (Material You, Android 12+).',
+      'Widget kotak ringkas diperkecil jadi 1x1.',
+      'Ukuran penyimpanan aplikasi tampil nyata di halaman Lainnya.',
+      'Halaman Akun baru: ubah nama, email, dan kata sandi dengan kode OTP per digit.',
+      'Kredit "Dibuat dengan Flutter & Supabase" dihapus dari halaman Lainnya.',
+    ],
+  ),
+  ReleaseNote(
+    version: '1.3.0',
+    date: '8 Desember 2026',
+    items: [
+      'Widget kotak 2x2 untuk total pengeluaran bulan ini.',
+      'Perbaikan dialog ganti nama dan format selisih bulan.',
+      'Pemeriksaan pembaruan langsung dari dalam aplikasi.',
+    ],
+  ),
+  ReleaseNote(
+    version: '1.2.0',
+    date: '5 Desember 2026',
+    items: [
+      'Tema baru biru tulang dengan aksen lilac, mint, dan peach.',
+      'Perbaikan tata letak dashboard di layar kecil.',
+      'Panduan pengujian notifikasi FCM.',
+    ],
+  ),
+  ReleaseNote(
+    version: '1.1.0',
+    date: '2 Desember 2026',
+    items: [
+      'Tampilan baru bergaya Aptivo dengan font Nunito.',
+      'Perbaikan pemanggilan widget homescreen.',
+      'Format selisih bulan lebih rapi.',
+    ],
+  ),
+  ReleaseNote(
+    version: '1.0.0',
+    date: '1 Desember 2026',
+    items: [
+      'Rilis pertama: catat transaksi, kategori bebas, dashboard bulanan.',
+      'Target & budget, bandingkan bulan, dan grafik tren 6 bulan.',
+      'Widget homescreen, antrean offline, dan notifikasi push.',
+    ],
+  ),
+];

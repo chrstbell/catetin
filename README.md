@@ -27,6 +27,7 @@ Data disimpan di **Supabase** (PostgreSQL + Auth + Edge Function) sehingga bisa 
 - **Offline-first**: transaksi saat offline masuk antrean lokal lalu dikirim otomatis ketika online.
 - **Tema terang/gelap & Material You**: mode "Ikuti sistem" memakai warna wallpaper HP (Android 12+), sedangkan Terang/Gelap tetap memakai palet biru khas aplikasi.
 - **Akun & keamanan**: ubah nama tampilan, email, dan kata sandi; perubahan email/kata sandi dikonfirmasi lewat kode OTP per digit.
+- **Penyimpanan & pembaruan**: lihat rincian data/cache/APK, bersihkan cache, hapus data dengan konfirmasi, atur cek pembaruan otomatis, dan baca catatan rilis tiap versi.
 - **Bahasa Indonesia & format Rupiah**.
 - **RLS Supabase** — setiap pengguna hanya bisa mengakses datanya sendiri.
 

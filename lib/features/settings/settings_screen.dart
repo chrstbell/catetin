@@ -11,7 +11,6 @@ import '../../data/models/profile.dart';
 import '../../data/notifications/push_service.dart';
 import '../../providers/app_providers.dart';
 import '../../shared/widgets/confirm_dialog.dart';
-import '../../shared/widgets/update_prompt.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -190,11 +189,11 @@ class SettingsScreen extends ConsumerWidget {
                     subtitle: FutureBuilder<PackageInfo>(
                       future: PackageInfo.fromPlatform(),
                       builder: (context, snapshot) => Text(
-                        'Versi ${snapshot.data?.version ?? '—'} · periksa sekarang',
+                        'Versi ${snapshot.data?.version ?? '—'} · catatan rilis & opsi pemasangan',
                       ),
                     ),
-                    trailing: const Icon(Icons.refresh_rounded),
-                    onTap: () => checkForUpdatesManually(context),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => context.push('/updates'),
                   ),
                   const Divider(height: 1, indent: 68),
                   const _StorageTile(),
@@ -568,8 +567,11 @@ class _StorageTileState extends State<_StorageTile> {
                     ),
                   ],
                 ),
-          trailing: const Icon(Icons.refresh_rounded),
-          onTap: _refresh,
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () async {
+            await context.push('/storage');
+            if (mounted) _refresh();
+          },
         );
       },
     );

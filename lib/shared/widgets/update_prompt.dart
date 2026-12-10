@@ -10,11 +10,15 @@ import '../../core/update_service.dart';
 const String _promptedVersionKey = 'update_prompted_version';
 
 /// Cek pembaruan diam-diam saat aplikasi dibuka dan tampilkan dialog hanya
-/// sekali per versi rilis.
-Future<void> autoCheckForUpdates(BuildContext context) async {
+/// sekali per versi rilis. [notify] dimatikan kalau pengguna tidak ingin
+/// diberi tahu soal versi baru.
+Future<void> autoCheckForUpdates(
+  BuildContext context, {
+  bool notify = true,
+}) async {
   if (!UpdateService.enabled) return;
   final info = await UpdateService.check();
-  if (info == null || !context.mounted) return;
+  if (info == null || !context.mounted || !notify) return;
   final prefs = await SharedPreferences.getInstance();
   if (prefs.getString(_promptedVersionKey) == info.version) return;
   await prefs.setString(_promptedVersionKey, info.version);

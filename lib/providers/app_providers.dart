@@ -231,3 +231,36 @@ class PushEnabledController extends Notifier<bool> {
     }
   }
 }
+
+final autoUpdateCheckProvider =
+    NotifierProvider<AutoUpdateCheckController, bool>(
+      AutoUpdateCheckController.new,
+    );
+
+class AutoUpdateCheckController extends Notifier<bool> {
+  static const String _key = 'update_auto_check';
+
+  @override
+  bool build() => ref.watch(sharedPreferencesProvider).getBool(_key) ?? true;
+
+  Future<void> setEnabled(bool enabled) async {
+    state = enabled;
+    await ref.read(sharedPreferencesProvider).setBool(_key, enabled);
+  }
+}
+
+final updateNotifyProvider = NotifierProvider<UpdateNotifyController, bool>(
+  UpdateNotifyController.new,
+);
+
+class UpdateNotifyController extends Notifier<bool> {
+  static const String _key = 'update_notify';
+
+  @override
+  bool build() => ref.watch(sharedPreferencesProvider).getBool(_key) ?? true;
+
+  Future<void> setEnabled(bool enabled) async {
+    state = enabled;
+    await ref.read(sharedPreferencesProvider).setBool(_key, enabled);
+  }
+}

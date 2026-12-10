@@ -67,7 +67,15 @@ class _MainShellState extends ConsumerState<MainShell>
     }
     await _flushPending();
     await _syncWidget();
-    if (mounted) unawaited(autoCheckForUpdates(context));
+    if (!mounted) return;
+    if (ref.read(autoUpdateCheckProvider)) {
+      unawaited(
+        autoCheckForUpdates(
+          context,
+          notify: ref.read(updateNotifyProvider),
+        ),
+      );
+    }
   }
 
   Future<void> _flushPending() async {

@@ -11,7 +11,9 @@ import 'features/dashboard/dashboard_screen.dart';
 import 'features/goals/goals_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/shell/main_shell.dart';
+import 'features/storage/storage_screen.dart';
 import 'features/transactions/transactions_screen.dart';
+import 'features/updates/updates_screen.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
@@ -91,6 +93,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/account',
         builder: (context, state) => const AccountScreen(),
+      ),
+      GoRoute(
+        path: '/storage',
+        builder: (context, state) => const StorageScreen(),
+      ),
+      GoRoute(
+        path: '/updates',
+        builder: (context, state) => const UpdatesScreen(),
       ),
     ],
   );
