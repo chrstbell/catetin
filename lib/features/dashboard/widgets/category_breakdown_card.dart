@@ -14,6 +14,8 @@ class CategoryBreakdownCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final systemTint = AppTheme.usesSystemTint(context);
     final items = summary.breakdown.take(6).toList();
 
     return Card(
@@ -28,13 +30,17 @@ class CategoryBreakdownCard extends StatelessWidget {
                   width: 38,
                   height: 38,
                   decoration: BoxDecoration(
-                    color: AppPalette.blueSoft,
+                    color: systemTint
+                        ? scheme.primaryContainer
+                        : AppPalette.blueSoft,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.pie_chart_rounded,
                     size: 20,
-                    color: AppPalette.blue,
+                    color: systemTint
+                        ? scheme.onPrimaryContainer
+                        : AppPalette.blue,
                   ),
                 ),
                 const SizedBox(width: 11),

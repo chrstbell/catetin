@@ -13,12 +13,20 @@ class SpendingHeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
-    final ink = isDark ? Colors.white : AppPalette.navy;
-    final sub = isDark ? AppPalette.darkBlueInk : AppPalette.blueInk;
-    final tile = isDark
-        ? Colors.white.withValues(alpha: 0.10)
-        : Colors.white.withValues(alpha: 0.88);
+    final systemTint = AppTheme.usesSystemTint(context);
+    final ink = systemTint
+        ? scheme.onPrimaryContainer
+        : (isDark ? Colors.white : AppPalette.navy);
+    final sub = systemTint
+        ? scheme.onPrimaryContainer.withValues(alpha: 0.75)
+        : (isDark ? AppPalette.darkBlueInk : AppPalette.blueInk);
+    final tile = systemTint
+        ? scheme.surface.withValues(alpha: isDark ? 0.55 : 0.85)
+        : (isDark
+              ? Colors.white.withValues(alpha: 0.10)
+              : Colors.white.withValues(alpha: 0.88));
     final delta = _deltaPercent();
     final hasIncome = summary.income > 0;
 
@@ -27,7 +35,15 @@ class SpendingHeroCard extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: AppPalette.heroGradient(theme.brightness),
+          colors: systemTint
+              ? [
+                  scheme.primaryContainer,
+                  Color.alphaBlend(
+                    scheme.surface.withValues(alpha: isDark ? 0.35 : 0.6),
+                    scheme.primaryContainer,
+                  ),
+                ]
+              : AppPalette.heroGradient(theme.brightness),
         ),
         borderRadius: BorderRadius.circular(28),
       ),
@@ -60,7 +76,9 @@ class SpendingHeroCard extends StatelessWidget {
                 height: 150,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppPalette.blue.withValues(alpha: isDark ? 0.18 : 0.08),
+                  color: systemTint
+                      ? scheme.primary.withValues(alpha: isDark ? 0.18 : 0.12)
+                      : AppPalette.blue.withValues(alpha: isDark ? 0.18 : 0.08),
                 ),
               ),
             ),

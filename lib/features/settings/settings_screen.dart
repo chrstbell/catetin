@@ -35,12 +35,16 @@ class SettingsScreen extends ConsumerWidget {
                   width: 46,
                   height: 46,
                   decoration: BoxDecoration(
-                    color: AppPalette.blueSoft,
+                    color: AppTheme.usesSystemTint(context)
+                        ? theme.colorScheme.primaryContainer
+                        : AppPalette.blueSoft,
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.tune_rounded,
-                    color: AppPalette.blue,
+                    color: AppTheme.usesSystemTint(context)
+                        ? theme.colorScheme.onPrimaryContainer
+                        : AppPalette.blue,
                     size: 23,
                   ),
                 ),
@@ -361,6 +365,8 @@ class _ProfileCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final systemTint = AppTheme.usesSystemTint(context);
     final label = profile?.label ?? 'Pengguna';
     final initial = label.trim().isEmpty
         ? 'D'
@@ -378,7 +384,9 @@ class _ProfileCard extends StatelessWidget {
                   width: 58,
                   height: 58,
                   decoration: BoxDecoration(
-                    color: AppPalette.blueSoft,
+                    color: systemTint
+                        ? scheme.primaryContainer
+                        : AppPalette.blueSoft,
                     borderRadius: BorderRadius.circular(19),
                     border: Border.all(
                       color: theme.colorScheme.surface,
@@ -389,7 +397,9 @@ class _ProfileCard extends StatelessWidget {
                   child: Text(
                     initial,
                     style: theme.textTheme.headlineSmall?.copyWith(
-                      color: AppPalette.blueInk,
+                      color: systemTint
+                          ? scheme.onPrimaryContainer
+                          : AppPalette.blueInk,
                       fontSize: 24,
                     ),
                   ),
@@ -462,8 +472,10 @@ class _SectionLabel extends StatelessWidget {
           Container(
             width: 5,
             height: 5,
-            decoration: const BoxDecoration(
-              color: AppPalette.blue,
+            decoration: BoxDecoration(
+              color: AppTheme.usesSystemTint(context)
+                  ? theme.colorScheme.primary
+                  : AppPalette.blue,
               shape: BoxShape.circle,
             ),
           ),

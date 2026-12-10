@@ -25,11 +25,11 @@ class AppStorageInfo {
   /// Contoh: `12,4 MB`.
   String get totalLabel => formatStorageSize(totalBytes);
 
-  /// Contoh: `Aplikasi 8,1 MB · Data 3,6 MB · Cache 0,7 MB`.
+  /// Contoh: `Data 3,6 MB · Cache 0,7 MB · APK 8,1 MB`.
   String get breakdown =>
-      'Aplikasi ${formatStorageSize(appBytes)} · '
       'Data ${formatStorageSize(dataBytes)} · '
-      'Cache ${formatStorageSize(cacheBytes)}';
+      'Cache ${formatStorageSize(cacheBytes)} · '
+      'APK ${formatStorageSize(appBytes)}';
 }
 
 class StorageService {

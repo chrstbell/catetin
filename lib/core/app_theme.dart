@@ -80,10 +80,33 @@ class AppPalette {
   ];
 }
 
+/// Penanda bahwa aplikasi memakai palet Material You dari wallpaper HP.
+class SystemTint extends ThemeExtension<SystemTint> {
+  const SystemTint({required this.enabled});
+
+  final bool enabled;
+
+  @override
+  SystemTint copyWith({bool? enabled}) =>
+      SystemTint(enabled: enabled ?? this.enabled);
+
+  @override
+  SystemTint lerp(covariant ThemeExtension<SystemTint>? other, double t) {
+    if (other is! SystemTint) return this;
+    return t < 0.5 ? this : other;
+  }
+}
+
 class AppTheme {
   const AppTheme._();
 
   static const String _font = 'Poppins';
+
+  /// Menandai bahwa palet Material You perangkat sedang dipakai. Widget yang
+  /// sebelumnya memakai warna biru khas aplikasi bisa membacanya untuk
+  /// memilih warna turunan dari [ColorScheme] sistem.
+  static bool usesSystemTint(BuildContext context) =>
+      Theme.of(context).extension<SystemTint>()?.enabled ?? false;
 
   static ThemeData light({ColorScheme? dynamicScheme}) => _build(
     dynamicScheme == null
@@ -224,6 +247,7 @@ class AppTheme {
       scaffoldBackgroundColor: background,
       visualDensity: VisualDensity.standard,
       fontFamily: _font,
+      extensions: <ThemeExtension<dynamic>>[SystemTint(enabled: isDynamic)],
     );
 
     final textTheme = base.textTheme
@@ -397,7 +421,7 @@ class AppTheme {
       ),
       chipTheme: base.chipTheme.copyWith(
         backgroundColor: isDark ? scheme.surfaceContainerHigh : scheme.surface,
-        selectedColor: isDark ? AppPalette.blue : scheme.primary,
+        selectedColor: scheme.primary,
         disabledColor: scheme.surfaceContainerHighest,
         side: BorderSide(
           color: isDark
@@ -431,7 +455,7 @@ class AppTheme {
           ),
           backgroundColor: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.selected)) {
-              return isDark ? AppPalette.blue : scheme.primary;
+              return scheme.primary;
             }
             return isDark ? scheme.surfaceContainerHigh : scheme.surface;
           }),
@@ -513,7 +537,7 @@ class AppTheme {
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return isDark ? AppPalette.blue : scheme.primary;
+            return scheme.primary;
           }
           return scheme.surfaceContainerHighest;
         }),

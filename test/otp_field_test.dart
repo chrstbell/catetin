@@ -34,6 +34,33 @@ void main() {
     expect(completed, '123456');
   });
 
+  testWidgets('OTP bisa mengikuti panjang kode 8 digit', (tester) async {
+    String? completed;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: OtpField(
+            length: 8,
+            autofocus: false,
+            onCompleted: (value) => completed = value,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    for (var index = 0; index < 8; index++) {
+      expect(find.byKey(ValueKey('otp-box-$index')), findsOneWidget);
+    }
+    expect(find.byKey(const ValueKey('otp-box-8')), findsNothing);
+
+    await tester.enterText(find.byType(TextField), '12345678');
+    await tester.pump();
+
+    expect(completed, '12345678');
+  });
+
   test('format ukuran penyimpanan memakai satuan yang masuk akal', () {
     expect(formatStorageSize(0), '0 B');
     expect(formatStorageSize(1536), '1,5 KB');

@@ -127,6 +127,8 @@ class _GreetingHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final systemTint = AppTheme.usesSystemTint(context);
     final hour = DateTime.now().hour;
     final greeting = hour < 11
         ? 'Selamat pagi'
@@ -159,7 +161,9 @@ class _GreetingHeader extends StatelessWidget {
                   Icon(
                     Icons.auto_awesome_rounded,
                     size: 13,
-                    color: AppPalette.blue.withValues(alpha: 0.75),
+                    color: systemTint
+                        ? scheme.primary.withValues(alpha: 0.75)
+                        : AppPalette.blue.withValues(alpha: 0.75),
                   ),
                 ],
               ),
@@ -187,7 +191,7 @@ class _GreetingHeader extends StatelessWidget {
               width: 52,
               height: 52,
               decoration: BoxDecoration(
-                color: AppPalette.blueSoft,
+                color: systemTint ? scheme.primaryContainer : AppPalette.blueSoft,
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
                   color: theme.colorScheme.surface,
@@ -198,7 +202,9 @@ class _GreetingHeader extends StatelessWidget {
               child: Text(
                 initial,
                 style: theme.textTheme.titleLarge?.copyWith(
-                  color: AppPalette.blueInk,
+                  color: systemTint
+                      ? scheme.onPrimaryContainer
+                      : AppPalette.blueInk,
                   fontSize: 22,
                 ),
               ),
@@ -242,6 +248,8 @@ class _RecentTransactionsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final systemTint = AppTheme.usesSystemTint(context);
     final items = transactions.take(4).toList();
     return Card(
       child: Padding(
@@ -254,13 +262,17 @@ class _RecentTransactionsCard extends StatelessWidget {
                   width: 38,
                   height: 38,
                   decoration: BoxDecoration(
-                    color: AppPalette.blueSoft,
+                    color: systemTint
+                        ? scheme.primaryContainer
+                        : AppPalette.blueSoft,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.receipt_long_rounded,
                     size: 20,
-                    color: AppPalette.blue,
+                    color: systemTint
+                        ? scheme.onPrimaryContainer
+                        : AppPalette.blue,
                   ),
                 ),
                 const SizedBox(width: 11),

@@ -18,7 +18,8 @@ class AccountScreen extends ConsumerStatefulWidget {
   ConsumerState<AccountScreen> createState() => _AccountScreenState();
 }
 
-class _AccountScreenState extends ConsumerState<AccountScreen> {
+class _AccountScreenState extends ConsumerState<AccountScreen>
+    with WidgetsBindingObserver {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -42,17 +43,44 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     final profile = ref.read(profileProvider).value;
     _nameController.text = profile?.displayName ?? '';
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     _confirmController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Kalau pengguna mengonfirmasi lewat tautan di email, email di sesi
+    // berubah tanpa OTP. Saat aplikasi dibuka lagi, samakan profil.
+    if (state == AppLifecycleState.resumed) _syncEmailFromSession();
+  }
+
+  Future<void> _syncEmailFromSession() async {
+    try {
+      final session = _client.auth.currentSession;
+      if (session == null) return;
+      await _client.auth.refreshSession();
+      final email = _client.auth.currentUser?.email ?? '';
+      final profile = ref.read(profileProvider).value;
+      if (email.isEmpty || email == profile?.email) return;
+      await ref.read(profileRepositoryProvider).updateEmail(email);
+      ref.invalidate(profileProvider);
+      if (!mounted) return;
+      setState(() => _emailCodeSent = false);
+      _toast('Email diperbarui menjadi $email.');
+    } catch (_) {
+      // Abaikan: sesi mungkin belum diperbarui.
+    }
   }
 
   SupabaseClient get _client => ref.read(supabaseProvider);
@@ -240,12 +268,16 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               width: 42,
               height: 42,
               decoration: BoxDecoration(
-                color: AppPalette.blueSoft,
+                color: AppTheme.usesSystemTint(context)
+                    ? theme.colorScheme.primaryContainer
+                    : AppPalette.blueSoft,
                 borderRadius: BorderRadius.circular(15),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.manage_accounts_rounded,
-                color: AppPalette.blue,
+                color: AppTheme.usesSystemTint(context)
+                    ? theme.colorScheme.onPrimaryContainer
+                    : AppPalette.blue,
                 size: 21,
               ),
             ),
@@ -318,8 +350,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                   const SizedBox(height: 14),
                   _OtpNotice(
                     message:
-                        'Masukkan ${Env.otpLength} digit kode yang dikirim ke '
-                        '$_emailTarget.',
+                        'Masukkan ${Env.otpLength} digit kode dari email baru. '
+                        'Kalau email berisi tautan, buka tautannya lalu '
+                        'kembali ke aplikasi ini.',
                   ),
                   const SizedBox(height: 12),
                   OtpField(
@@ -579,27 +612,33 @@ class _OtpNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final systemTint = AppTheme.usesSystemTint(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppPalette.blueTint,
+        color: systemTint ? scheme.primaryContainer : AppPalette.blueTint,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
+          Icon(
             Icons.mark_email_read_rounded,
             size: 18,
-            color: AppPalette.blueInk,
+            color: systemTint
+                ? scheme.onPrimaryContainer
+                : AppPalette.blueInk,
           ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               message,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: AppPalette.blueInk,
+                color: systemTint
+                    ? scheme.onPrimaryContainer
+                    : AppPalette.blueInk,
               ),
             ),
           ),

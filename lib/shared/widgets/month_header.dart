@@ -26,6 +26,7 @@ class MonthHeader extends ConsumerWidget {
     }.toList()..sort((a, b) => b.compareTo(a));
 
     final isDark = theme.brightness == Brightness.dark;
+    final systemTint = AppTheme.usesSystemTint(context);
     return Container(
       margin: margin,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
@@ -76,13 +77,17 @@ class MonthHeader extends ConsumerWidget {
                       width: 30,
                       height: 30,
                       decoration: BoxDecoration(
-                        color: AppPalette.blueSoft,
+                        color: systemTint
+                            ? theme.colorScheme.primaryContainer
+                            : AppPalette.blueSoft,
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.calendar_month_rounded,
                         size: 17,
-                        color: AppPalette.blue,
+                        color: systemTint
+                            ? theme.colorScheme.onPrimaryContainer
+                            : AppPalette.blue,
                       ),
                     ),
                     const SizedBox(width: 9),

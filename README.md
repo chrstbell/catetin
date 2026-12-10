@@ -23,9 +23,11 @@ Data disimpan di **Supabase** (PostgreSQL + Auth + Edge Function) sehingga bisa 
 - **Bandingkan bulan**: pilih minimal 2 bulan (tanpa batas), lihat selisih nominal/persen, rincian per kategori, dan insight otomatis.
 - **Grafik tren** 6 bulan terakhir.
 - **Notifikasi push (FCM)** saat total pengeluaran bulan ini melewati total bulan sebelumnya.
-- **Widget homescreen**: total pengeluaran bulan ini, pemasukan, progres target hemat, dan sisa budget.
+- **Widget homescreen**: total pengeluaran bulan ini, pemasukan, progres target hemat, dan sisa budget; tersedia versi panjang 4x2 dan kotak ringkas 1x1.
 - **Offline-first**: transaksi saat offline masuk antrean lokal lalu dikirim otomatis ketika online.
-- **Tema terang/gelap**, bahasa Indonesia, format Rupiah.
+- **Tema terang/gelap & Material You**: mode "Ikuti sistem" memakai warna wallpaper HP (Android 12+), sedangkan Terang/Gelap tetap memakai palet biru khas aplikasi.
+- **Akun & keamanan**: ubah nama tampilan, email, dan kata sandi; perubahan email/kata sandi dikonfirmasi lewat kode OTP per digit.
+- **Bahasa Indonesia & format Rupiah**.
 - **RLS Supabase** — setiap pengguna hanya bisa mengakses datanya sendiri.
 
 ## Unduh APK
@@ -63,6 +65,17 @@ Buka tab **Releases** di repository GitHub ini, lalu unduh file `duit-bulanan-vX
    - Kalau tidak ingin konfirmasi email saat daftar, matikan **Confirm email**.
 5. (Opsional) **Authentication → URL Configuration**: isi Site URL dengan
    `io.supabase.duitbulanan://login-callback` bila nanti menambah deep link.
+6. **Ganti email & kata sandi dari dalam aplikasi** butuh dua template email:
+   - **Authentication → Email Templates → Reauthentication**: biarkan
+     `{{ .Token }}` di dalamnya (bawaan Supabase sudah berisi kode).
+   - **Authentication → Email Templates → Change Email Address**: tambahkan
+     `{{ .Token }}` ke isi email, misalnya
+     `Kode konfirmasi email baru: {{ .Token }}`. Tanpa ini, email hanya
+     berisi tautan dan kotak OTP tidak akan pernah menerima kode (tautan
+     tetap bisa dipakai: buka tautannya, lalu kembali ke aplikasi).
+   - Panjang kode mengikuti **Authentication → Providers → Email →
+     Email OTP Length** (proyek ini 8 digit). Kalau diubah, build ulang
+     dengan `--dart-define=OTP_LENGTH=<jumlah digit>`.
 
 ### Deploy Edge Function notifikasi
 
@@ -234,10 +247,11 @@ android/                # widget native, manifest, signing, Gradle
 ### Widget homescreen
 
 Widget ditulis native di
-`android/app/src/main/kotlin/com/duitbulanan/duit_bulanan/DuitWidgetProvider.kt`.
+`android/app/src/main/kotlin/com/duitbulanan/duit_bulanan/DuitWidgetProvider.kt`
+(versi panjang 4x2) dan `DuitWidgetSquareProvider.kt` (versi kotak 1x1).
 Data dikirim dari Flutter lewat `lib/data/local/widget_service.dart` dengan kunci
-`duit_month`, `duit_spent`, `duit_income`, `duit_goal`, `duit_caption`,
-`duit_progress`.
+`duit_month`, `duit_spent`, `duit_spent_compact`, `duit_income`, `duit_goal`,
+`duit_caption`, `duit_progress`.
 
 Pasang lewat menu **Lainnya → Widget homescreen** (kalau launcher mendukung
 pin otomatis), atau tambahkan manual dari daftar widget Android.
