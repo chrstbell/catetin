@@ -197,7 +197,7 @@ flutter pub get
 
 # isi env.json dulu (contoh ada di env.example.json)
 flutter build apk --release --dart-define-from-file=env.json \
-  --dart-define=GITHUB_REPO=chrstbell/tracking-bulanan
+  --dart-define=GITHUB_REPO=chrstbell/catetin
 ```
 
 `GITHUB_REPO` hanya perlu diisi kalau ingin fitur "Pembaruan aplikasi"
