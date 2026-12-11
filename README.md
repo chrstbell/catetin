@@ -257,6 +257,15 @@ Tambahkan **Settings → Secrets and variables → Actions**:
 | `ANDROID_KEY_ALIAS` | disarankan | alias key |
 | `ANDROID_KEY_PASSWORD` | disarankan | password key |
 
+Di Windows, isi `ANDROID_KEYSTORE_BASE64` dengan hasil perintah ini (satu baris
+panjang, tanpa spasi/enter):
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("android\app\duit-release.jks"))
+```
+
+Di macOS/Linux: `base64 -w0 android/app/duit-release.jks`.
+
 Buat rilis (tag harus sama dengan `version:` di `pubspec.yaml`, misalnya
 versi `1.6.1+9` → tag `v1.6.1`):
 
