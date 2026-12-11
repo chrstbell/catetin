@@ -1,4 +1,4 @@
-package com.duitbulanan.duit_bulanan
+package com.catetin.app
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
@@ -15,7 +15,7 @@ import es.antonborri.home_widget.HomeWidgetProvider
  * budget. Ukuran kartu dipaksa persegi (sisi terkecil area widget) supaya
  * tidak memanjang mengikuti sel launcher yang tidak simetris.
  */
-class DuitWidgetSquareProvider : HomeWidgetProvider() {
+class CatetinWidgetSquareProvider : HomeWidgetProvider() {
     override fun onUpdate(
         context: Context,
         appWidgetManager: AppWidgetManager,

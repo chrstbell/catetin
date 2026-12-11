@@ -1,22 +1,22 @@
 import 'dart:io';
 
-import 'package:duit_bulanan/core/app_theme.dart';
-import 'package:duit_bulanan/core/month_utils.dart';
-import 'package:duit_bulanan/data/models/category.dart';
-import 'package:duit_bulanan/data/models/category_budget.dart';
-import 'package:duit_bulanan/data/models/month_summary.dart';
-import 'package:duit_bulanan/data/models/monthly_goal.dart';
-import 'package:duit_bulanan/data/models/profile.dart';
-import 'package:duit_bulanan/data/models/txn.dart';
-import 'package:duit_bulanan/features/categories/categories_screen.dart';
-import 'package:duit_bulanan/features/compare/compare_screen.dart';
-import 'package:duit_bulanan/features/dashboard/dashboard_screen.dart';
-import 'package:duit_bulanan/features/dashboard/widgets/category_breakdown_card.dart';
-import 'package:duit_bulanan/features/goals/goals_screen.dart';
-import 'package:duit_bulanan/features/storage/storage_screen.dart';
-import 'package:duit_bulanan/features/transactions/transactions_screen.dart';
-import 'package:duit_bulanan/features/updates/updates_screen.dart';
-import 'package:duit_bulanan/providers/app_providers.dart';
+import 'package:catetin/core/app_theme.dart';
+import 'package:catetin/core/month_utils.dart';
+import 'package:catetin/data/models/category.dart';
+import 'package:catetin/data/models/category_budget.dart';
+import 'package:catetin/data/models/month_summary.dart';
+import 'package:catetin/data/models/monthly_goal.dart';
+import 'package:catetin/data/models/profile.dart';
+import 'package:catetin/data/models/txn.dart';
+import 'package:catetin/features/categories/categories_screen.dart';
+import 'package:catetin/features/compare/compare_screen.dart';
+import 'package:catetin/features/dashboard/dashboard_screen.dart';
+import 'package:catetin/features/dashboard/widgets/category_breakdown_card.dart';
+import 'package:catetin/features/goals/goals_screen.dart';
+import 'package:catetin/features/storage/storage_screen.dart';
+import 'package:catetin/features/transactions/transactions_screen.dart';
+import 'package:catetin/features/updates/updates_screen.dart';
+import 'package:catetin/providers/app_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -238,7 +238,7 @@ void main() async {
   });
 
   testWidgets('penyimpanan tampil tanpa overflow', (tester) async {
-    const channel = MethodChannel('duit_bulanan/storage');
+    const channel = MethodChannel('catetin/storage');
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       channel,
       (call) async {
@@ -273,8 +273,8 @@ void main() async {
     expect(find.text('Otomatis memeriksa pembaruan'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    await tester.scrollUntilVisible(find.text('Versi 1.5.1'), 300);
-    expect(find.text('Versi 1.5.1'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Versi 1.6.1'), 300);
+    expect(find.text('Versi 1.6.1'), findsOneWidget);
     expect(find.text('Catatan rilis'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

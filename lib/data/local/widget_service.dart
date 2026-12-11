@@ -8,8 +8,8 @@ class WidgetService {
   const WidgetService._();
 
   // home_widget menempelkan applicationId secara otomatis, jadi cukup nama kelas.
-  static const String androidProvider = 'DuitWidgetProvider';
-  static const String androidSquareProvider = 'DuitWidgetSquareProvider';
+  static const String androidProvider = 'CatetinWidgetProvider';
+  static const String androidSquareProvider = 'CatetinWidgetSquareProvider';
 
   static const String keyMonth = 'duit_month';
   static const String keySpent = 'duit_spent';

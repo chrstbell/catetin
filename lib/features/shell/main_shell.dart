@@ -27,7 +27,7 @@ class _MainShellState extends ConsumerState<MainShell>
   static const _items = [
     _NavItem(Icons.home_outlined, Icons.home_rounded, 'Beranda'),
     _NavItem(Icons.receipt_long_outlined, Icons.receipt_long_rounded, 'Transaksi'),
-    _NavItem(Icons.compare_arrows_outlined, Icons.compare_arrows_rounded, 'Banding'),
+    _NavItem(Icons.compare_arrows_outlined, Icons.compare_arrows_rounded, 'Bandingkan'),
     _NavItem(Icons.flag_outlined, Icons.flag_rounded, 'Target'),
     _NavItem(Icons.more_horiz_outlined, Icons.more_horiz_rounded, 'Lainnya'),
   ];

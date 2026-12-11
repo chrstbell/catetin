@@ -58,7 +58,7 @@ class GoalsScreen extends ConsumerWidget {
                         ),
                       ),
                       Text(
-                        'Tentukan arah uangmu tiap bulan',
+                        'Biar uangmu punya arah tiap bulan',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
@@ -194,8 +194,8 @@ class _GoalProgressCard extends StatelessWidget {
           ),
           Text(
             hasTarget
-                ? 'Tabungan aktual dari target ${formatRupiah(summary.savingsTarget)}'
-                : 'Tabungan aktual bulan ini',
+                ? 'Tabungan sejauh ini dari target ${formatRupiah(summary.savingsTarget)}'
+                : 'Tabunganmu bulan ini',
             style: theme.textTheme.bodySmall?.copyWith(color: sub),
           ),
           if (hasTarget) ...[
@@ -387,7 +387,7 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
           children: [
             SectionHeader(
               title: 'Target ${formatMonth(widget.month)}',
-              subtitle: 'Isi 0 atau kosongkan kalau tidak ingin diatur.',
+              subtitle: 'Isi 0 atau kosongkan kalau belum mau diatur.',
             ),
             const SizedBox(height: 16),
             TextField(
@@ -415,13 +415,13 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
                 const RupiahInputFormatter(),
               ],
               decoration: const InputDecoration(
-                labelText: 'Budget pengeluaran',
+                labelText: 'Batas pengeluaran',
                 prefixText: 'Rp ',
                 prefixIcon: Icon(
                   Icons.account_balance_wallet_rounded,
                   size: 20,
                 ),
-                helperText: 'Batas maksimal pengeluaran bulan ini.',
+                helperText: 'Batas pengeluaranmu bulan ini.',
               ),
             ),
             const SizedBox(height: 16),

@@ -78,7 +78,7 @@ class PushService {
         final title =
             message.notification?.title ??
             message.data['title']?.toString() ??
-            'Duit Bulanan';
+            'Catetin';
         final body =
             message.notification?.body ?? message.data['body']?.toString();
         if (body != null && body.isNotEmpty) {

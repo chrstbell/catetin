@@ -14,6 +14,22 @@ class ReleaseNote {
 /// Urut dari versi terbaru. Perbarui daftar ini setiap kali versi naik.
 const List<ReleaseNote> appReleaseNotes = [
   ReleaseNote(
+    version: '1.6.1',
+    date: '11 Desember 2026',
+    items: [
+      'Kode verifikasi email kini 6 digit, lebih cepat diketik.',
+      'Teks di seluruh aplikasi dirapikan supaya lebih enak dibaca.',
+    ],
+  ),
+  ReleaseNote(
+    version: '1.6.0',
+    date: '11 Desember 2026',
+    items: [
+      'Nama baru: Catetin, lengkap dengan logo baru di ikon aplikasi, splash, halaman masuk, dan widget.',
+      'Seluruh teks, judul aplikasi, notifikasi, dan widget memakai nama Catetin.',
+    ],
+  ),
+  ReleaseNote(
     version: '1.5.1',
     date: '10 Desember 2026',
     items: [

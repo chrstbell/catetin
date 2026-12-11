@@ -1,5 +1,5 @@
-import 'package:duit_bulanan/core/formatters.dart';
-import 'package:duit_bulanan/core/month_utils.dart';
+import 'package:catetin/core/formatters.dart';
+import 'package:catetin/core/month_utils.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

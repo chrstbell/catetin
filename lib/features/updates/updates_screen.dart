@@ -122,7 +122,7 @@ class UpdatesScreen extends ConsumerWidget {
               builder: (context, snapshot) => Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 6),
                 child: Text(
-                  'Versi terpasang: Duit Bulanan '
+                  'Versi terpasang: Catetin '
                   '${snapshot.data?.version ?? '—'}.',
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
@@ -187,7 +187,7 @@ class _AppUpdateCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    '· Diperbarui ke Duit Bulanan $version'
+                    '· Diperbarui ke Catetin $version'
                     '${buildNumber.isEmpty ? '' : ' ($buildNumber)'}',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.primary,

@@ -1,4 +1,4 @@
-package com.duitbulanan.duit_bulanan
+package com.catetin.app
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
@@ -12,7 +12,7 @@ import es.antonborri.home_widget.HomeWidgetProvider
  * Widget homescreen yang menampilkan total pengeluaran bulan berjalan dan
  * progres target hemat. Data ditulis dari sisi Flutter lewat HomeWidget.
  */
-class DuitWidgetProvider : HomeWidgetProvider() {
+class CatetinWidgetProvider : HomeWidgetProvider() {
     override fun onUpdate(
         context: Context,
         appWidgetManager: AppWidgetManager,

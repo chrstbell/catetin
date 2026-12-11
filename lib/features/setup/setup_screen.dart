@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_theme.dart';
-import '../../shared/widgets/blob_mascot.dart';
 
 /// Ditampilkan kalau aplikasi di-build tanpa kredensial Supabase.
 class SetupRequiredApp extends StatelessWidget {
@@ -12,7 +11,7 @@ class SetupRequiredApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Duit Bulanan',
+      title: 'Catetin',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
@@ -40,23 +39,14 @@ class _SetupBody extends StatelessWidget {
           children: [
             const SizedBox(height: 24),
             Center(
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Container(
-                    width: 104,
-                    height: 104,
-                    decoration: const BoxDecoration(
-                      color: AppPalette.blueSoft,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const BlobMascot(
-                    size: 92,
-                    color: AppPalette.blue,
-                    ink: AppPalette.navy,
-                  ),
-                ],
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(26),
+                child: Image.asset(
+                  'assets/branding/catetin_icon.png',
+                  width: 104,
+                  height: 104,
+                  fit: BoxFit.cover,
+                ),
               ),
             ),
             const SizedBox(height: 20),

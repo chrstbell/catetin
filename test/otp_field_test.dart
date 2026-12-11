@@ -1,5 +1,5 @@
-import 'package:duit_bulanan/core/storage_info.dart';
-import 'package:duit_bulanan/shared/widgets/otp_field.dart';
+import 'package:catetin/core/storage_info.dart';
+import 'package:catetin/shared/widgets/otp_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

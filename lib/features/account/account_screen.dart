@@ -166,7 +166,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen>
       return;
     }
     if (newEmail == _currentEmail.toLowerCase()) {
-      _toast('Email baru sama dengan email yang sekarang.');
+      _toast('Email barunya sama dengan yang sekarang.');
       return;
     }
     setState(() => _emailBusy = true);
@@ -209,10 +209,10 @@ class _AccountScreenState extends ConsumerState<AccountScreen>
         _emailCode = '';
         _emailController.clear();
       });
-      _toast('Email berhasil diganti ke $updated.');
+      _toast('Emailmu sudah diganti ke $updated.');
     } on AuthException catch (error) {
       _toast(
-        _friendlyAuthMessage(error, fallback: 'Kode verifikasi tidak valid.'),
+        _friendlyAuthMessage(error, fallback: 'Kode verifikasinya tidak cocok.'),
       );
     } catch (error) {
       _toast('Gagal memverifikasi kode: $error');
@@ -228,7 +228,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen>
       return;
     }
     if (password != _confirmController.text) {
-      _toast('Ulangi kata sandi belum sama.');
+      _toast('Kata sandi yang diulang belum sama.');
       return;
     }
     setState(() => _passwordBusy = true);
@@ -272,10 +272,10 @@ class _AccountScreenState extends ConsumerState<AccountScreen>
         _passwordController.clear();
         _confirmController.clear();
       });
-      _toast('Kata sandi berhasil diperbarui.');
+      _toast('Kata sandi sudah diperbarui.');
     } on AuthException catch (error) {
       _toast(
-        _friendlyAuthMessage(error, fallback: 'Kode verifikasi tidak valid.'),
+        _friendlyAuthMessage(error, fallback: 'Kode verifikasinya tidak cocok.'),
       );
     } catch (error) {
       _toast('Gagal memperbarui kata sandi: $error');
@@ -287,8 +287,8 @@ class _AccountScreenState extends ConsumerState<AccountScreen>
   String _friendlyAuthMessage(AuthException error, {required String fallback}) {
     final message = error.message.toLowerCase();
     if (message.contains('rate limit') || message.contains('too many')) {
-      return 'Batas kirim email Supabase tercapai. Pengirim bawaan hanya '
-          'boleh 2 email/jam. Tunggu ±1 jam, atau pasang SMTP sendiri di '
+      return 'Batas kirim email tercapai. Pengirim bawaan hanya bisa '
+          '2 email per jam. Tunggu ±1 jam, atau pasang SMTP sendiri di '
           'dashboard Supabase.';
     }
     if (message.contains('expired') || message.contains('invalid')) {
@@ -400,8 +400,8 @@ class _AccountScreenState extends ConsumerState<AccountScreen>
                   _OtpNotice(
                     message:
                         'Masukkan ${Env.otpLength} digit kode dari email baru. '
-                        'Kalau email berisi tautan, buka tautannya lalu '
-                        'kembali ke aplikasi ini.',
+                        'Kalau emailnya berisi tautan, buka tautannya, lalu '
+                        'balik ke aplikasi ini.',
                   ),
                   const SizedBox(height: 12),
                   OtpField(

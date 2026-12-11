@@ -21,7 +21,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:fontFamily="sans-serif-medium"
-            android:text="Duit Bulanan"
+            android:text="Catetin"
             android:textColor="#3D6BF5"
             android:textSize="12sp" />
 

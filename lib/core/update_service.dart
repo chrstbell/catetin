@@ -29,7 +29,7 @@ class UpdateService {
 
   static const String _repo = String.fromEnvironment('GITHUB_REPO');
 
-  static const MethodChannel _channel = MethodChannel('duit_bulanan/update');
+  static const MethodChannel _channel = MethodChannel('catetin/update');
 
   /// Fitur pembaruan hanya aktif bila repositori rilis sudah dikonfigurasi.
   static bool get enabled => _repo.isNotEmpty;
@@ -47,7 +47,7 @@ class UpdateService {
         HttpHeaders.acceptHeader,
         'application/vnd.github+json',
       );
-      request.headers.set(HttpHeaders.userAgentHeader, 'DuitBulanan');
+      request.headers.set(HttpHeaders.userAgentHeader, 'Catetin');
       final response = await request.close();
       if (response.statusCode != HttpStatus.ok) return null;
       final body = await response.transform(utf8.decoder).join();
@@ -90,14 +90,14 @@ class UpdateService {
     final base = await getTemporaryDirectory();
     final directory = Directory('${base.path}/updates');
     await directory.create(recursive: true);
-    final file = File('${directory.path}/duit-bulanan-${info.version}.apk');
+    final file = File('${directory.path}/catetin-${info.version}.apk');
     if (await file.exists()) await file.delete();
 
     final client = HttpClient()
       ..connectionTimeout = const Duration(seconds: 20);
     try {
       final request = await client.getUrl(Uri.parse(info.apkUrl));
-      request.headers.set(HttpHeaders.userAgentHeader, 'DuitBulanan');
+      request.headers.set(HttpHeaders.userAgentHeader, 'Catetin');
       final response = await request.close();
       if (response.statusCode != HttpStatus.ok) {
         throw HttpException('HTTP ${response.statusCode}');

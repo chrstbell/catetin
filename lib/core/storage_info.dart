@@ -49,7 +49,7 @@ class AppStorageInfo {
 class StorageService {
   const StorageService._();
 
-  static const MethodChannel _channel = MethodChannel('duit_bulanan/storage');
+  static const MethodChannel _channel = MethodChannel('catetin/storage');
 
   /// Membaca ukuran APK + data + cache aplikasi. Kalau kanal native tidak
   /// tersedia (mis. saat unit test), dipakai perkiraan dari folder aplikasi.

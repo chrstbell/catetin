@@ -5,7 +5,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/app_theme.dart';
 import '../../data/notifications/push_service.dart';
 import '../../providers/app_providers.dart';
-import '../../shared/widgets/blob_mascot.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -53,11 +52,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final email = _emailController.text.trim();
     final password = _passwordController.text;
     if (!email.contains('@') || email.length < 5) {
-      setState(() => _error = 'Masukkan email yang valid.');
+      setState(() => _error = 'Emailnya belum benar, coba cek lagi ya.');
       return;
     }
     if (password.length < 6) {
-      setState(() => _error = 'Password minimal 6 karakter.');
+      setState(() => _error = 'Kata sandi mesti 6 karakter atau lebih.');
       return;
     }
 
@@ -79,7 +78,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           setState(() {
             _isRegister = false;
             _info =
-                'Akun dibuat. Cek email untuk konfirmasi, lalu masuk kembali.';
+                'Akun sudah jadi. Cek email untuk konfirmasi, lalu masuk ya.';
             _loading = false;
           });
           return;
@@ -109,18 +108,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _resetPassword() async {
     final email = _emailController.text.trim();
     if (!email.contains('@')) {
-      setState(() => _error = 'Isi email dulu untuk mengirim link reset.');
+      setState(() => _error = 'Isi emailmu dulu ya, biar link reset bisa dikirim.');
       return;
     }
     try {
       await ref.read(authRepositoryProvider).sendPasswordReset(email);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Link reset password sudah dikirim.')),
+        const SnackBar(content: Text('Link reset sudah dikirim. Cek emailmu ya.')),
       );
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = 'Gagal mengirim reset: $error');
+      setState(() => _error = 'Link reset gagal dikirim: $error');
     }
   }
 
@@ -194,8 +193,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               const SizedBox(height: 3),
                               Text(
                                 _isRegister
-                                    ? 'Satu akun untuk semua perangkatmu.'
-                                    : 'Masuk untuk lanjut mencatat.',
+                                    ? 'Satu akun, bisa dipakai di semua perangkatmu.'
+                                    : 'Masuk dulu, biar catatanmu tetap nyambung.',
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: theme.colorScheme.onSurfaceVariant,
                                 ),
@@ -232,7 +231,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 controller: _passwordController,
                                 obscureText: _obscure,
                                 decoration: InputDecoration(
-                                  labelText: 'Password',
+                                  labelText: 'Kata sandi',
                                   prefixIcon: const Icon(
                                     Icons.lock_outline_rounded,
                                     size: 20,
@@ -330,7 +329,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                           MaterialTapTargetSize.shrinkWrap,
                                     ),
                                     child: const Text(
-                                      'Lupa password?',
+                                      'Lupa kata sandi?',
                                       style: TextStyle(
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -352,7 +351,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             const SizedBox(width: 6),
                             Flexible(
                               child: Text(
-                                'Data tersimpan aman di database pribadimu.',
+                                'Datamu aman dan hanya bisa diakses olehmu.',
                                 style: theme.textTheme.labelSmall?.copyWith(
                                   color: theme.colorScheme.onSurfaceVariant,
                                   fontWeight: FontWeight.w600,
@@ -449,18 +448,13 @@ class _Header extends StatelessWidget {
                   ),
                 ),
                 Center(
-                  child: Container(
-                    width: 112,
-                    height: 112,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.6),
-                      shape: BoxShape.circle,
-                    ),
-                    alignment: Alignment.center,
-                    child: const BlobMascot(
-                      size: 96,
-                      color: AppPalette.blue,
-                      ink: AppPalette.navy,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(28),
+                    child: Image.asset(
+                      'assets/branding/catetin_icon.png',
+                      width: 112,
+                      height: 112,
+                      fit: BoxFit.cover,
                     ),
                   ),
                 ),
@@ -472,9 +466,9 @@ class _Header extends StatelessWidget {
         Text.rich(
           TextSpan(
             children: [
-              const TextSpan(text: 'Duit '),
+              const TextSpan(text: 'Catet'),
               TextSpan(
-                text: 'Bulanan',
+                text: 'in',
                 style: TextStyle(color: theme.colorScheme.primary),
               ),
             ],
@@ -485,8 +479,8 @@ class _Header extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           isRegister
-              ? 'Mulai langkah kecil yang rapi.'
-              : 'Uang rapi, bulan terkendali.',
+              ? 'Mulai catat, biar bulanmu lebih tenang.'
+              : 'Catat kecilnya, biar bulannya tenang.',
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,

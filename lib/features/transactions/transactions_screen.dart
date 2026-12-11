@@ -197,7 +197,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                           icon: Icons.receipt_long_rounded,
                           title: 'Tidak ada transaksi',
                           message:
-                              'Belum ada transaksi yang cocok dengan filter ini.',
+                              'Belum ada transaksi yang pas dengan filter ini.',
                         )
                       else
                         ..._buildGroups(filtered, categoryMap),

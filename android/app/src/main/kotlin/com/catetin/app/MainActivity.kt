@@ -1,4 +1,4 @@
-package com.duitbulanan.duit_bulanan
+package com.catetin.app
 
 import android.content.Intent
 import android.net.Uri
@@ -14,8 +14,8 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.File
 
 class MainActivity : FlutterActivity() {
-    private val updateChannel = "duit_bulanan/update"
-    private val storageChannel = "duit_bulanan/storage"
+    private val updateChannel = "catetin/update"
+    private val storageChannel = "catetin/storage"
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)

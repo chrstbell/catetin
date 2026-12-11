@@ -1,17 +1,17 @@
 <p align="center">
-  <img src="docs/icon.png" width="112" alt="Ikon Duit Bulanan">
+  <img src="docs/icon.png" width="112" alt="Ikon Catetin">
 </p>
 
-# Duit Bulanan
+# Catetin
 
 Aplikasi Android pencatat pengeluaran bulanan: catat pemasukan & pengeluaran, atur target hemat dan budget per kategori, bandingkan beberapa bulan sekaligus, dan pantau semuanya lewat widget homescreen.
 
 Data disimpan di **Supabase** (PostgreSQL + Auth + Edge Function) sehingga bisa dipakai lintas perangkat. Aplikasi memakai **Flutter**, dan APK dirilis otomatis lewat **GitHub Actions**.
 
 <p align="center">
-  <img src="docs/screenshot-login.png" width="240" alt="Layar masuk Duit Bulanan">
-  <img src="docs/screenshot-dashboard.png" width="240" alt="Dashboard Duit Bulanan">
-  <img src="docs/screenshot-widget.png" width="240" alt="Widget homescreen Duit Bulanan">
+  <img src="docs/screenshot-login.png" width="240" alt="Layar masuk Catetin">
+  <img src="docs/screenshot-dashboard.png" width="240" alt="Dashboard Catetin">
+  <img src="docs/screenshot-widget.png" width="240" alt="Widget homescreen Catetin">
 </p>
 
 ## Fitur
@@ -33,7 +33,7 @@ Data disimpan di **Supabase** (PostgreSQL + Auth + Edge Function) sehingga bisa 
 
 ## Unduh APK
 
-Buka tab **Releases** di repository GitHub ini, lalu unduh file `duit-bulanan-vX.Y.Z.apk` dari rilis terbaru. Izinkan "instal dari sumber tidak dikenal" saat diminta.
+Buka tab **Releases** di repository GitHub ini, lalu unduh file `catetin-vX.Y.Z.apk` dari rilis terbaru. Izinkan "instal dari sumber tidak dikenal" saat diminta.
 
 > Build publik memakai project Supabase milik pemilik repo. Kalau ingin data sendiri, ikuti panduan build di bawah.
 
@@ -65,7 +65,7 @@ Buka tab **Releases** di repository GitHub ini, lalu unduh file `duit-bulanan-vX
    - Aktifkan email/password.
    - Kalau tidak ingin konfirmasi email saat daftar, matikan **Confirm email**.
 5. (Opsional) **Authentication → URL Configuration**: isi Site URL dengan
-   `io.supabase.duitbulanan://login-callback` bila nanti menambah deep link.
+   `io.supabase.catetin://login-callback` bila nanti menambah deep link.
 6. **Ganti email & kata sandi dari dalam aplikasi** butuh dua template email:
    - **Authentication → Email Templates → Reauthentication**: biarkan
      `{{ .Token }}` di dalamnya (bawaan Supabase sudah berisi kode).
@@ -75,8 +75,9 @@ Buka tab **Releases** di repository GitHub ini, lalu unduh file `duit-bulanan-vX
      berisi tautan dan kotak OTP tidak akan pernah menerima kode (tautan
      tetap bisa dipakai: buka tautannya, lalu kembali ke aplikasi).
    - Panjang kode mengikuti **Authentication → Providers → Email →
-     Email OTP Length** (proyek ini 8 digit). Kalau diubah, build ulang
-     dengan `--dart-define=OTP_LENGTH=<jumlah digit>`.
+     Email OTP Length** (proyek ini **6 digit**, minimal 6). Kalau diubah,
+     build ulang dengan `--dart-define=OTP_LENGTH=<jumlah digit>` supaya
+     jumlah kotak OTP ikut menyesuaikan.
 7. **Batas email bawaan Supabase hanya 2 email per jam per proyek**, jadi
    percobaan ganti email + ganti kata sandi berturut-turut bisa kena
    `429 / over_email_send_rate_limit`. Untuk pemakaian nyata, pasang
@@ -93,7 +94,7 @@ isi sesuai penyedia. Contoh nilai yang sudah terbukti:
 | Field | Gmail (paling cepat) | Resend | Brevo |
 | --- | --- | --- | --- |
 | Sender email | alamat Gmail kamu | `onboarding@resend.dev` saat tes | email yang diverifikasi di Brevo |
-| Sender name | `Duit Bulanan` | `Duit Bulanan` | `Duit Bulanan` |
+| Sender name | `Catetin` | `Catetin` | `Catetin` |
 | Host | `smtp.gmail.com` | `smtp.resend.com` | `smtp-relay.brevo.com` |
 | Port | `465` | `465` | `587` |
 | Username | alamat Gmail penuh | `resend` | email login Brevo |
@@ -162,7 +163,7 @@ notifikasi push yang tidak aktif.
 
 1. Buat project di [Firebase Console](https://console.firebase.google.com).
 2. Tambahkan aplikasi Android dengan package name:
-   `com.duitbulanan.duit_bulanan`.
+   `com.catetin.app`.
 3. Unduh `google-services.json`, letakkan di `android/app/google-services.json`.
    File ini **tidak di-commit**.
 4. Di **Project Settings → Service accounts**, buat private key JSON. Isi file
@@ -289,8 +290,8 @@ android/                # widget native, manifest, signing, Gradle
 ### Widget homescreen
 
 Widget ditulis native di
-`android/app/src/main/kotlin/com/duitbulanan/duit_bulanan/DuitWidgetProvider.kt`
-(versi panjang 4x2) dan `DuitWidgetSquareProvider.kt` (kotak persegi 2x2).
+`android/app/src/main/kotlin/com/catetin/app/CatetinWidgetProvider.kt`
+(versi panjang 4x2) dan `CatetinWidgetSquareProvider.kt` (kotak persegi 2x2).
 Data dikirim dari Flutter lewat `lib/data/local/widget_service.dart` dengan kunci
 `duit_month`, `duit_spent`, `duit_spent_compact`, `duit_income`, `duit_goal`,
 `duit_caption`, `duit_progress`.

@@ -67,7 +67,7 @@ class SavingsGoalCard extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Text(
-              'Tetapkan target tabungan dan batas pengeluaran supaya uangmu '
+              'Atur target tabungan dan batas pengeluaran biar uangmu '
               'punya arah yang jelas.',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,

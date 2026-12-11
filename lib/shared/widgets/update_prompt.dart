@@ -33,7 +33,7 @@ Future<void> checkForUpdatesManually(BuildContext context) async {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text(
-          'Pemeriksaan pembaruan belum aktif. Hubungkan dulu repositori rilis aplikasi.',
+          'Pemeriksaan pembaruan belum aktif di build ini.',
         ),
       ),
     );
@@ -58,7 +58,7 @@ Future<void> showUpdatePrompt(
   final current = await PackageInfo.fromPlatform();
   if (!context.mounted) return;
   final notes = info.notes.isEmpty
-      ? 'Perbaikan dan peningkatan terbaru untuk Duit Bulanan.'
+      ? 'Perbaikan dan peningkatan terbaru untuk Catetin.'
       : info.notes;
   final accepted = await showDialog<bool>(
     context: context,
@@ -153,7 +153,7 @@ Future<void> _downloadAndInstall(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Mohon tunggu, APK sedang diunduh.'),
+              const Text('Tunggu sebentar, pembaruannya sedang diunduh.'),
               const SizedBox(height: 14),
               ValueListenableBuilder<double>(
                 valueListenable: progress,

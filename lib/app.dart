@@ -7,8 +7,8 @@ import 'core/app_theme.dart';
 import 'core/dynamic_palette.dart';
 import 'providers/app_providers.dart';
 
-class DuitApp extends ConsumerWidget {
-  const DuitApp({super.key});
+class CatetinApp extends ConsumerWidget {
+  const CatetinApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -21,7 +21,7 @@ class DuitApp extends ConsumerWidget {
         : null;
 
     return MaterialApp.router(
-      title: 'Duit Bulanan',
+      title: 'Catetin',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(dynamicScheme: systemPalette?.light),
       darkTheme: AppTheme.dark(dynamicScheme: systemPalette?.dark),

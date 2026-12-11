@@ -115,7 +115,7 @@ class _TransactionEditorSheetState
         SnackBar(
           content: Text(
             result.isPending
-                ? 'Tersimpan offline. Akan disinkronkan otomatis.'
+                ? 'Tersimpan offline. Nanti disinkronkan otomatis.'
                 : 'Transaksi tersimpan.',
           ),
         ),
@@ -264,7 +264,7 @@ class _TransactionEditorSheetState
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            isIncome ? 'Nominal masuk' : 'Nominal keluar',
+                            isIncome ? 'Uang masuk' : 'Uang keluar',
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: accent.withValues(alpha: 0.85),
                               fontWeight: FontWeight.w700,
@@ -327,7 +327,7 @@ class _TransactionEditorSheetState
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: Text(
-                          'Belum ada kategori. Tambahkan lewat Pengaturan → Kategori.',
+                          'Belum ada kategori. Tambahkan dulu di Lainnya → Kategori.',
                           style: theme.textTheme.bodySmall,
                         ),
                       )

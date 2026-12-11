@@ -291,7 +291,7 @@ class _RecentTransactionsCard extends StatelessWidget {
                 icon: Icons.receipt_long_rounded,
                 title: 'Belum ada transaksi',
                 message:
-                    'Tekan tombol Catat untuk mulai mencatat pengeluaran pertamamu.',
+                    'Tekan tombol Catat untuk mulai mencatat pengeluaranmu.',
                 compact: true,
               )
             else

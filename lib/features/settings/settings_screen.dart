@@ -59,7 +59,7 @@ class SettingsScreen extends ConsumerWidget {
                         ),
                       ),
                       Text(
-                        'Atur aplikasi sesuai seleramu',
+                        'Atur sesuai seleramu',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
@@ -168,14 +168,18 @@ class SettingsScreen extends ConsumerWidget {
               child: Column(
                 children: [
                   ListTile(
-                    leading: const _TileIcon(
-                      icon: Icons.info_rounded,
-                      background: AppPalette.blueSoft,
-                      foreground: AppPalette.blue,
+                    leading: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.asset(
+                        'assets/branding/catetin_icon.png',
+                        width: 40,
+                        height: 40,
+                        fit: BoxFit.cover,
+                      ),
                     ),
-                    title: const Text('Duit Bulanan'),
+                    title: const Text('Catetin'),
                     subtitle: const Text(
-                      'Pencatat pengeluaran bulanan dengan pembanding antar bulan.',
+                      'Catat pengeluaran bulanan dan bandingkan tiap bulan.',
                     ),
                   ),
                   const Divider(height: 1, indent: 68),
@@ -306,7 +310,7 @@ class SettingsScreen extends ConsumerWidget {
                 foreground: AppPalette.mintInk,
               ),
               title: const Text('Kotak persegi'),
-              subtitle: const Text('2x2 persegi, total pengeluaran sekilas.'),
+              subtitle: const Text('Ukuran 2x2, total pengeluaran sekali lihat.'),
               onTap: () => Navigator.of(
                 sheetContext,
               ).pop(WidgetService.androidSquareProvider),
@@ -324,8 +328,8 @@ class SettingsScreen extends ConsumerWidget {
         messenger.showSnackBar(
           const SnackBar(
             content: Text(
-              'Launcher ini belum mendukung pemasangan widget otomatis. '
-              'Tambahkan manual dari daftar widget homescreen.',
+              'Launcher ini belum bisa memasang widget otomatis. '
+              'Tambahkan manual dari daftar widget di homescreen.',
             ),
           ),
         );

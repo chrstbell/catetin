@@ -713,7 +713,7 @@ class _InsightCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 10),
-                Text('Yang bisa kamu baca', style: theme.textTheme.titleMedium),
+                Text('Yang bisa kamu lihat', style: theme.textTheme.titleMedium),
               ],
             ),
             const SizedBox(height: 12),

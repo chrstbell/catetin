@@ -10,12 +10,12 @@ class Env {
     'SUPABASE_ANON_KEY',
   );
 
-  /// Panjang kode OTP email. Supabase menyimpan nilainya di pengaturan
-  /// Auth (default 6, proyek ini memakai 8). Bisa diubah saat build dengan
-  /// `--dart-define=OTP_LENGTH=6` tanpa menyentuh kode.
+  /// Panjang kode OTP email. Harus sama dengan **Authentication → Providers
+  /// → Email → Email OTP Length** di Supabase (proyek ini 6 digit). Bisa
+  /// diubah saat build dengan `--dart-define=OTP_LENGTH=<jumlah digit>`.
   static const int otpLength = int.fromEnvironment(
     'OTP_LENGTH',
-    defaultValue: 8,
+    defaultValue: 6,
   );
 
   static bool get isConfigured =>

@@ -44,7 +44,7 @@ Future<void> main() async {
   runApp(
     ProviderScope(
       overrides: [sharedPreferencesProvider.overrideWithValue(preferences)],
-      child: const DuitApp(),
+      child: const CatetinApp(),
     ),
   );
 }

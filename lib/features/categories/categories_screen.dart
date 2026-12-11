@@ -124,9 +124,9 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Kategori tidak dihapus permanen agar riwayat transaksi '
-                        'tetap utuh. Gunakan arsip untuk menyembunyikannya dari '
-                        'pilihan baru.',
+                        'Kategori tidak dihapus permanen, jadi riwayat transaksi '
+                        'tetap utuh. Pakai arsip kalau ingin menyembunyikannya '
+                        'dari pilihan baru.',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: AppPalette.blueInk,
                           fontWeight: FontWeight.w500,
@@ -141,7 +141,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                 const EmptyState(
                   icon: Icons.category_rounded,
                   title: 'Belum ada kategori',
-                  message: 'Tambahkan kategori pertamamu lewat tombol di kanan bawah.',
+                  message: 'Bikin kategori pertamamu lewat tombol di kanan bawah.',
                   compact: true,
                 )
               else
