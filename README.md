@@ -196,8 +196,12 @@ Prasyarat: Flutter 3.47+, Android SDK, Java 17.
 flutter pub get
 
 # isi env.json dulu (contoh ada di env.example.json)
-flutter build apk --release --dart-define-from-file=env.json
+flutter build apk --release --dart-define-from-file=env.json \
+  --dart-define=GITHUB_REPO=chrstbell/tracking-bulanan
 ```
+
+`GITHUB_REPO` hanya perlu diisi kalau ingin fitur "Pembaruan aplikasi"
+di dalam app aktif. Ganti `owner/repo` sesuai repository-mu.
 
 APK ada di `build/app/outputs/flutter-apk/app-release.apk`.
 
@@ -238,7 +242,8 @@ menggantikan APK lama sebagai update.
 
 Workflow ada di [`.github/workflows/release.yml`](.github/workflows/release.yml).
 Setiap push tag `v*` akan menjalankan analyze + test, membangun APK release, dan
-membuat GitHub Release berisi APK.
+membuat GitHub Release berisi APK. Workflow juga mengisi `GITHUB_REPO` otomatis,
+jadi fitur pembaruan di dalam app langsung aktif.
 
 Tambahkan **Settings → Secrets and variables → Actions**:
 
@@ -252,15 +257,25 @@ Tambahkan **Settings → Secrets and variables → Actions**:
 | `ANDROID_KEY_ALIAS` | disarankan | alias key |
 | `ANDROID_KEY_PASSWORD` | disarankan | password key |
 
-Buat rilis:
+Buat rilis (tag harus sama dengan `version:` di `pubspec.yaml`, misalnya
+versi `1.6.1+9` → tag `v1.6.1`):
 
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.6.1
+git push origin v1.6.1
 ```
 
 Atau jalankan workflow manual dari tab **Actions** (tanpa tag, hasilnya hanya
 artefak, bukan Release).
+
+### Rilis manual (tanpa Actions)
+
+1. Build APK release seperti di bagian **Build lokal**.
+2. Buka repository di GitHub → **Releases** → **Draft a new release**.
+3. Buat tag baru (mis. `v1.6.1`), isi judul dan catatan rilis.
+4. Unggah `app-release.apk` sebagai lampiran, lalu **Publish release**.
+5. Pastikan APK ditandatangani dengan keystore yang sama setiap rilis supaya
+   bisa dipasang sebagai pembaruan, bukan aplikasi baru.
 
 ---
 

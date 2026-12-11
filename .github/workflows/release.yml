@@ -20,6 +20,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Cek tag cocok dengan versi pubspec
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          APP_VERSION=$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d+ -f1)
+          TAG_VERSION=${GITHUB_REF_NAME#v}
+          if [ "$APP_VERSION" != "$TAG_VERSION" ]; then
+            echo "Tag $GITHUB_REF_NAME tidak cocok dengan versi pubspec $APP_VERSION"
+            exit 1
+          fi
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
@@ -73,18 +83,19 @@ jobs:
         run: |
           flutter build apk --release \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
-            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
+            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
+            --dart-define=GITHUB_REPO="${{ github.repository }}"
 
       - name: Rename APK
         run: |
           mkdir -p dist
           cp build/app/outputs/flutter-apk/app-release.apk \
-            "dist/duit-bulanan-${GITHUB_REF_NAME:-dev}.apk"
+            "dist/catetin-${GITHUB_REF_NAME:-dev}.apk"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: duit-bulanan-apk
+          name: catetin-apk
           path: dist/*.apk
 
       - name: Publish GitHub Release
@@ -94,7 +105,7 @@ jobs:
           files: dist/*.apk
           generate_release_notes: true
           body: |
-            ## Duit Bulanan ${{ github.ref_name }}
+            ## Catetin ${{ github.ref_name }}
 
             Unduh APK di bawah, lalu pasang di Android (izinkan "instal dari sumber tidak dikenal").
 
