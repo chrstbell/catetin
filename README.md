@@ -288,6 +288,24 @@ artefak, bukan Release).
 
 ---
 
+## Supabase keep-alive
+
+Supabase Free bisa mem-pause project setelah lama tidak ada aktivitas. Workflow
+[`.github/workflows/supabase-keepalive.yml`](.github/workflows/supabase-keepalive.yml)
+otomatis memanggil Auth API dan Database API **2 kali sehari** (08:00 dan
+20:00 WIB) supaya project tetap aktif.
+
+Workflow memakai secret yang sama seperti rilis:
+
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+
+Bisa juga dijalankan manual dari tab **Actions → Supabase keep-alive → Run
+workflow**. Jadwal GitHub Actions memakai UTC dan kadang bisa mundur beberapa
+menit saat jam sibuk.
+
+---
+
 ## Struktur singkat
 
 ```
