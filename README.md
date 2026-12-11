@@ -85,6 +85,40 @@ Buka tab **Releases** di repository GitHub ini, lalu unduh file `duit-bulanan-vX
    **Authentication → Rate Limits**. Aplikasi juga memberi jeda 60 detik
    pada tombol kirim/kirim ulang untuk mencegah spam tak sengaja.
 
+### Mengisi form custom SMTP
+
+Nyalakan **Enable custom SMTP** di **Authentication → SMTP Settings**, lalu
+isi sesuai penyedia. Contoh nilai yang sudah terbukti:
+
+| Field | Gmail (paling cepat) | Resend | Brevo |
+| --- | --- | --- | --- |
+| Sender email | alamat Gmail kamu | `onboarding@resend.dev` saat tes | email yang diverifikasi di Brevo |
+| Sender name | `Duit Bulanan` | `Duit Bulanan` | `Duit Bulanan` |
+| Host | `smtp.gmail.com` | `smtp.resend.com` | `smtp-relay.brevo.com` |
+| Port | `465` | `465` | `587` |
+| Username | alamat Gmail penuh | `resend` | email login Brevo |
+| Password | **App Password** 16 huruf | API key `re_...` | SMTP key Brevo |
+
+Catatan per penyedia:
+
+- **Gmail**: wajib aktifkan verifikasi 2 langkah dulu, lalu buat
+  **App Password** di <https://myaccount.google.com/apppasswords>. Password
+  Gmail biasa tidak bisa dipakai. Sender email harus sama dengan akun Gmail
+  tersebut. Batas ±500 email/hari.
+- **Resend**: daftar di <https://resend.com>, buat API key. Dengan
+  `onboarding@resend.dev` email **hanya terkirim ke email pemilik akun
+  Resend**; untuk semua pengguna, verifikasi domain sendiri lalu pakai
+  alamat `no-reply@domainmu`.
+- **Brevo**: daftar di <https://brevo.com>, verifikasi sender di
+  **Senders & Domains**, lalu buat SMTP key di **SMTP & API**. Gratis
+  ±300 email/hari.
+
+Setelah disimpan, batas otomatis naik jadi **30 email/jam** (bisa diubah di
+**Authentication → Rate Limits → Emails per hour**). Coba lagi OTP di
+aplikasi; kalau email masuk ke Spam, tandai "Bukan spam" supaya pengiriman
+berikutnya lancar. Kredensial SMTP hanya disimpan di dashboard Supabase —
+jangan pernah dimasukkan ke aplikasi atau repo.
+
 ### Deploy Edge Function notifikasi
 
 Fungsi `notify-threshold` menghitung total bulan berjalan vs bulan sebelumnya,
