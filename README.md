@@ -22,9 +22,12 @@ Aplikasi Android pencatat pengeluaran bulanan yang rapi, ringan, dan enak dipaka
 
 <div align="center">
 
-<img src="docs/screenshot-login.png" width="220" alt="Layar masuk Catetin">
-<img src="docs/screenshot-dashboard.png" width="220" alt="Dashboard Catetin">
-<img src="docs/screenshot-widget.png" width="220" alt="Widget homescreen Catetin">
+<img src="docs/screenshot-login.png" width="230" alt="Layar masuk Catetin">
+<img src="docs/screenshot-dashboard.png" width="230" alt="Dashboard Catetin">
+
+<br><br>
+
+<img src="docs/screenshot-widget.png" width="420" alt="Widget homescreen Catetin">
 
 </div>
 
