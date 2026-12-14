@@ -91,6 +91,9 @@ jobs:
           mkdir -p dist
           cp build/app/outputs/flutter-apk/app-release.apk \
             "dist/catetin-${GITHUB_REF_NAME:-dev}.apk"
+          # Nama tetap supaya tautan unduh langsung selalu menunjuk versi terbaru:
+          # https://github.com/<owner>/<repo>/releases/latest/download/catetin.apk
+          cp build/app/outputs/flutter-apk/app-release.apk dist/catetin.apk
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
