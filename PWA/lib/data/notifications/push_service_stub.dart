@@ -1,12 +1,16 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Versi web: notifikasi push belum diaktifkan, semua panggilan dilewati.
+/// Versi non-web/non-io (mis. platform tanpa dukungan notifikasi).
 class PushService {
   const PushService._();
 
   static bool firebaseReady = false;
 
   static bool get isEnabled => false;
+
+  static bool get available => false;
+
+  static String get lastError => '';
 
   static Future<void> initLocalNotifications() async {}
 

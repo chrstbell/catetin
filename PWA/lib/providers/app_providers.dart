@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -223,17 +224,22 @@ class PushEnabledController extends Notifier<bool> {
   static const String _key = 'push_enabled';
 
   @override
-  bool build() => ref.watch(sharedPreferencesProvider).getBool(_key) ?? true;
+  bool build() => ref.watch(sharedPreferencesProvider).getBool(_key) ?? !kIsWeb;
 
-  Future<void> setEnabled(bool enabled) async {
-    state = enabled;
-    await ref.read(sharedPreferencesProvider).setBool(_key, enabled);
+  Future<bool> setEnabled(bool enabled) async {
     final client = ref.read(supabaseProvider);
+    final prefs = ref.read(sharedPreferencesProvider);
     if (enabled) {
       await PushService.enable(client);
-    } else {
-      await PushService.disable(client);
+      final ok = PushService.isEnabled;
+      state = ok;
+      await prefs.setBool(_key, ok);
+      return ok;
     }
+    await PushService.disable(client);
+    state = false;
+    await prefs.setBool(_key, false);
+    return true;
   }
 }
 

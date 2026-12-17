@@ -273,9 +273,19 @@ void main() async {
     expect(find.text('Otomatis memeriksa pembaruan'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
+    await tester.scrollUntilVisible(find.text('Catatan rilis'), 300);
+    expect(find.text('Catatan rilis'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Versi 1.7.0 (PWA)'), 300);
+    expect(find.text('Versi 1.7.0 (PWA)'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Versi 1.6.1'), 300);
     expect(find.text('Versi 1.6.1'), findsOneWidget);
-    expect(find.text('Catatan rilis'), findsOneWidget);
+    final showMore = find.text('Tampilkan 7 catatan rilis lainnya');
+    await tester.scrollUntilVisible(showMore, 300);
+    expect(showMore, findsOneWidget);
+    await tester.tap(showMore);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Versi 1.0.0'), 400);
+    expect(find.text('Versi 1.0.0'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

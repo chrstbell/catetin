@@ -25,6 +25,7 @@ const SHELL = [
   '',
   'index.html',
   'flutter_bootstrap.js',
+  'push_bridge.js',
   'main.dart.js',
   'manifest.json',
   'favicon.png',
@@ -59,6 +60,7 @@ const CORE = new Set([
   '',
   'index.html',
   'flutter_bootstrap.js',
+  'push_bridge.js',
   'main.dart.js',
   'version.json',
   'assets/AssetManifest.bin',
@@ -131,6 +133,57 @@ self.addEventListener('fetch', (event) => {
         return await network;
       } catch (_) {
         return Response.error();
+      }
+    })(),
+  );
+});
+
+// ---------------------------------------------------------------------------
+// Web Push: terima notifikasi dari Edge Function notify-threshold walaupun
+// PWA sedang tertutup, lalu buka/fokuskan aplikasi saat notifikasi ditekan.
+// ---------------------------------------------------------------------------
+self.addEventListener('push', (event) => {
+  let payload = { title: 'Catetin', body: '', data: {} };
+  if (event.data) {
+    try {
+      const parsed = event.data.json();
+      if (parsed && typeof parsed === 'object') {
+        payload = { ...payload, ...parsed };
+      }
+    } catch (_) {
+      payload.body = event.data.text();
+    }
+  }
+  const kind = payload.data && payload.data.kind ? payload.data.kind : 'umum';
+  const title = payload.title || 'Catetin';
+  const options = {
+    body: payload.body || 'Ada pengingat baru dari Catetin.',
+    icon: new URL('icons/Icon-192.png', SCOPE).href,
+    badge: new URL('icons/Icon-192.png', SCOPE).href,
+    lang: 'id',
+    tag: `catetin-${kind}`,
+    renotify: true,
+    data: payload.data || {},
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    (async () => {
+      const clients = await self.clients.matchAll({
+        type: 'window',
+        includeUncontrolled: true,
+      });
+      for (const client of clients) {
+        if ('focus' in client) {
+          await client.focus();
+          return;
+        }
+      }
+      if (self.clients.openWindow) {
+        await self.clients.openWindow(SCOPE);
       }
     })(),
   );

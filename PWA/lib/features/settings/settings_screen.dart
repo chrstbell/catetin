@@ -1,4 +1,5 @@
-﻿import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -23,6 +24,7 @@ class SettingsScreen extends ConsumerWidget {
     final profile = ref.watch(profileProvider).value;
     final themeMode = ref.watch(themeModeProvider);
     final pushEnabled = ref.watch(pushEnabledProvider);
+    final pushAvailable = PushService.available;
 
     return Scaffold(
       body: SafeArea(
@@ -114,15 +116,30 @@ class SettingsScreen extends ConsumerWidget {
                       ),
                       title: const Text('Notifikasi'),
                       subtitle: Text(
-                        PushService.firebaseReady
-                            ? 'Pengingat saat pengeluaran melewati batas.'
-                            : 'Belum aktif. Pasang google-services.json saat build.',
+                        kIsWeb
+                            ? (pushAvailable
+                                  ? 'Kabar saat pengeluaran naik & budget hampir habis.'
+                                  : 'Belum didukung di browser ini. Di iPhone, pasang dulu ke layar utama.')
+                            : (PushService.firebaseReady
+                                  ? 'Pengingat saat pengeluaran melewati batas atau budget hampir habis.'
+                                  : 'Belum aktif. Pasang google-services.json saat build.'),
                       ),
-                      value: pushEnabled && PushService.firebaseReady,
-                      onChanged: PushService.firebaseReady
-                          ? (value) => ref
-                                .read(pushEnabledProvider.notifier)
-                                .setEnabled(value)
+                      value: pushEnabled && pushAvailable,
+                      onChanged: pushAvailable
+                          ? (value) async {
+                              final messenger = ScaffoldMessenger.of(context);
+                              final ok = await ref
+                                  .read(pushEnabledProvider.notifier)
+                                  .setEnabled(value);
+                              if (!ok && value) {
+                                final message = PushService.lastError.isNotEmpty
+                                    ? PushService.lastError
+                                    : 'Notifikasi belum bisa diaktifkan.';
+                                messenger.showSnackBar(
+                                  SnackBar(content: Text(message)),
+                                );
+                              }
+                            }
                           : null,
                     ),
                   const Divider(height: 1, indent: 68),
@@ -319,9 +336,7 @@ class SettingsScreen extends ConsumerWidget {
       final accepted = await PwaService.promptInstall();
       if (accepted && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Catetin dipasang ke layar utama.'),
-          ),
+          const SnackBar(content: Text('Catetin dipasang ke layar utama.')),
         );
       }
       return;
@@ -380,8 +395,7 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   const _InstallStep(
                     index: 2,
-                    text:
-                        'Pilih "Instal aplikasi" atau "Tambahkan ke layar utama".',
+                    text: 'Pilih "Instal aplikasi" atau "Tambahkan ke layar utama".',
                   ),
                   const _InstallStep(
                     index: 3,
@@ -432,7 +446,9 @@ class SettingsScreen extends ConsumerWidget {
                 foreground: AppPalette.blue,
               ),
               title: const Text('Ringkasan panjang'),
-              subtitle: const Text('Pengeluaran, pemasukan, target, dan budget.'),
+              subtitle: const Text(
+                'Pengeluaran, pemasukan, target, dan budget.',
+              ),
               onTap: () =>
                   Navigator.of(sheetContext).pop(WidgetService.androidProvider),
             ),
@@ -443,10 +459,12 @@ class SettingsScreen extends ConsumerWidget {
                 foreground: AppPalette.mintInk,
               ),
               title: const Text('Kotak persegi'),
-              subtitle: const Text('Ukuran 2x2, total pengeluaran sekali lihat.'),
-              onTap: () => Navigator.of(
-                sheetContext,
-              ).pop(WidgetService.androidSquareProvider),
+              subtitle: const Text(
+                'Ukuran 2x2, total pengeluaran sekali lihat.',
+              ),
+              onTap: () =>
+                  Navigator.of(sheetContext)
+                      .pop(WidgetService.androidSquareProvider),
             ),
             const SizedBox(height: 12),
           ],

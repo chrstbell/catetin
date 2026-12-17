@@ -276,6 +276,13 @@ void main() async {
     await tester.scrollUntilVisible(find.text('Versi 1.6.1'), 300);
     expect(find.text('Versi 1.6.1'), findsOneWidget);
     expect(find.text('Catatan rilis'), findsOneWidget);
+    final showMore = find.text('Tampilkan 6 catatan rilis lainnya');
+    await tester.scrollUntilVisible(showMore, 300);
+    expect(showMore, findsOneWidget);
+    await tester.tap(showMore);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Versi 1.0.0'), 400);
+    expect(find.text('Versi 1.0.0'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

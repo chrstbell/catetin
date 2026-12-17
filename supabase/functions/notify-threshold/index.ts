@@ -1,20 +1,40 @@
 // Supabase Edge Function: notify-threshold
 //
 // Dipanggil aplikasi setelah menyimpan pengeluaran (atau lewat Database Webhook
-// pada tabel transactions). Fungsi menghitung total pengeluaran bulan berjalan
-// dan bulan sebelumnya untuk satu pengguna, lalu mengirim FCM kalau total bulan
-// ini sudah melewati total bulan lalu.
+// pada tabel transactions). Fungsi ini mengirim notifikasi:
+//   1. "Pengeluaran bulan ini naik" — saat total pengeluaran bulan berjalan
+//      sudah melewati total bulan sebelumnya.
+//   2. "Budget bulan ini hampir habis" — saat pengeluaran mencapai 80% dari
+//      batas pengeluaran bulanan (monthly_goals.spending_budget), lengkap
+//      dengan sisa rupiahnya.
+//
+// Tiap jenis notifikasi dikirim sekali per bulan per pengguna (dicatat di
+// notification_log) ke perangkat Android (FCM) dan perangkat web/PWA
+// (Web Push, subscription disimpan di tabel devices dengan platform 'web').
 //
 // Environment yang dibutuhkan (otomatis tersedia di Supabase):
 //   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_ANON_KEY
 // Tambahan:
 //   FCM_SERVICE_ACCOUNT  = isi file service account Firebase (JSON satu baris)
+//   VAPID_PUBLIC_KEY     = kunci publik VAPID (base64url)
+//   VAPID_PRIVATE_KEY    = kunci privat VAPID (base64url)
+//   VAPID_SUBJECT        = opsional, default URL repo Catetin
 //   WEBHOOK_SECRET       = opsional, untuk menerima payload Database Webhook
 //
 // Deploy: supabase functions deploy notify-threshold
 
-import { createClient } from "npm:@supabase/supabase-js@2";
+import {
+  createClient,
+  type SupabaseClient,
+} from "npm:@supabase/supabase-js@2";
 import { SignJWT, importPKCS8 } from "npm:jose@5";
+
+import {
+  parseWebPushToken,
+  sendWebPush,
+  type VapidConfig,
+  type WebPushSubscription,
+} from "./web_push.ts";
 
 const corsHeaders: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -38,10 +58,25 @@ const MONTH_NAMES = [
   "Desember",
 ];
 
+const WEB_PUSH_PREFIX = "webpush:";
+const BUDGET_ALERT_RATIO = 0.8;
+const DEFAULT_VAPID_SUBJECT = "https://github.com/chrstbell/catetin";
+
 type ServiceAccount = {
   project_id: string;
   client_email: string;
   private_key: string;
+};
+
+type NotificationKind = "threshold" | "budget";
+
+type NotificationMessage = {
+  kind: NotificationKind;
+  title: string;
+  body: string;
+  data: Record<string, string>;
+  total: number;
+  previousTotal: number;
 };
 
 function json(body: unknown, status = 200): Response {
@@ -153,6 +188,26 @@ async function sendToToken(
   return { ok: false, invalid, error: String(message) };
 }
 
+async function sumExpenses(
+  admin: SupabaseClient,
+  userId: string,
+  start: string,
+  end: string,
+): Promise<{ total: number; error: string | null }> {
+  const { data, error } = await admin
+    .from("transactions")
+    .select("amount, type")
+    .eq("user_id", userId)
+    .gte("occurred_on", start)
+    .lt("occurred_on", end);
+  if (error) return { total: 0, error: error.message };
+  let total = 0;
+  for (const row of data ?? []) {
+    if (row.type === "expense") total += Number(row.amount ?? 0);
+  }
+  return { total, error: null };
+}
+
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -224,154 +279,254 @@ Deno.serve(async (request) => {
   const previous = addMonth(month, -1);
   const next = addMonth(month, 1);
 
-  const { data: rows, error: totalError } = await admin
-    .from("transactions")
-    .select("amount, type")
-    .eq("user_id", userId)
-    .gte("occurred_on", month)
-    .lt("occurred_on", next);
-
-  if (totalError) {
-    return json({ error: totalError.message }, 500);
+  const currentTotals = await sumExpenses(admin, userId, month, next);
+  if (currentTotals.error) {
+    return json({ error: currentTotals.error }, 500);
   }
-
-  let total = 0;
-  for (const row of rows ?? []) {
-    if (row.type === "expense") total += Number(row.amount ?? 0);
+  const previousTotals = await sumExpenses(admin, userId, previous, month);
+  if (previousTotals.error) {
+    return json({ error: previousTotals.error }, 500);
   }
+  const total = currentTotals.total;
+  const previousTotal = previousTotals.total;
 
-  const { data: previousRows, error: previousError } = await admin
-    .from("transactions")
-    .select("amount, type")
-    .eq("user_id", userId)
-    .gte("occurred_on", previous)
-    .lt("occurred_on", month);
-
-  if (previousError) {
-    return json({ error: previousError.message }, 500);
-  }
-
-  let previousTotal = 0;
-  for (const row of previousRows ?? []) {
-    if (row.type === "expense") previousTotal += Number(row.amount ?? 0);
-  }
-
-  if (previousTotal <= 0) {
-    return json({
-      status: "skipped",
-      reason: "belum ada pengeluaran bulan sebelumnya",
-      total,
-      previous_total: previousTotal,
-    });
-  }
-  if (total <= previousTotal) {
-    return json({
-      status: "below_threshold",
-      total,
-      previous_total: previousTotal,
-    });
-  }
-
-  const { data: existing } = await admin
-    .from("notification_log")
-    .select("id")
+  const { data: goal, error: goalError } = await admin
+    .from("monthly_goals")
+    .select("spending_budget")
     .eq("user_id", userId)
     .eq("month", month)
-    .eq("kind", "threshold")
     .maybeSingle();
+  if (goalError) {
+    return json({ error: goalError.message }, 500);
+  }
+  const budget = Number(goal?.spending_budget ?? 0);
 
-  if (existing) {
-    return json({ status: "already_sent", total, previous_total: previousTotal });
+  const messages: NotificationMessage[] = [];
+
+  if (previousTotal > 0 && total > previousTotal) {
+    messages.push({
+      kind: "threshold",
+      title: "Pengeluaran bulan ini naik",
+      body:
+        `Pengeluaran ${formatMonth(month)} sudah ${rupiah(total)}, lebih tinggi ` +
+        `dari ${formatMonth(previous)} (${rupiah(previousTotal)}).`,
+      data: { month, kind: "threshold" },
+      total,
+      previousTotal,
+    });
+  }
+
+  if (budget > 0 && total >= budget * BUDGET_ALERT_RATIO) {
+    const remaining = Math.max(budget - total, 0);
+    const title = remaining > 0
+      ? "Budget bulan ini hampir habis"
+      : "Budget bulan ini terlewati";
+    const body = remaining > 0
+      ? `Pengeluaran ${formatMonth(month)} sudah ${rupiah(total)} dari batas ${rupiah(budget)}. Sisa ${rupiah(remaining)} lagi.`
+      : `Pengeluaran ${formatMonth(month)} sudah ${rupiah(total)}, melewati batas ${rupiah(budget)}.`;
+    messages.push({
+      kind: "budget",
+      title,
+      body,
+      data: { month, kind: "budget" },
+      total,
+      previousTotal: budget,
+    });
+  }
+
+  if (messages.length === 0) {
+    return json({
+      status: previousTotal <= 0
+        ? "skipped"
+        : total <= previousTotal
+        ? "below_threshold"
+        : "below_budget",
+      reason: previousTotal <= 0
+        ? "belum ada pengeluaran bulan sebelumnya"
+        : undefined,
+      total,
+      previous_total: previousTotal,
+      budget,
+    });
+  }
+
+  const { data: existingLogs, error: logError } = await admin
+    .from("notification_log")
+    .select("kind")
+    .eq("user_id", userId)
+    .eq("month", month)
+    .in("kind", messages.map((message) => message.kind));
+
+  if (logError) {
+    return json({ error: logError.message }, 500);
+  }
+  const sentKinds = new Set(
+    (existingLogs ?? []).map((row) => String(row.kind)),
+  );
+  const pending = messages.filter((message) => !sentKinds.has(message.kind));
+
+  if (pending.length === 0) {
+    return json({
+      status: "already_sent",
+      total,
+      previous_total: previousTotal,
+      budget,
+    });
   }
 
   const { data: devices, error: deviceError } = await admin
     .from("devices")
-    .select("fcm_token")
+    .select("fcm_token, platform")
     .eq("user_id", userId);
 
   if (deviceError) {
     return json({ error: deviceError.message }, 500);
   }
 
-  const tokens = (devices ?? [])
-    .map((device) => device.fcm_token)
-    .filter((token): token is string =>
-      typeof token === "string" && token.length > 0
-    );
-  if (tokens.length === 0) {
-    return json({ status: "no_device", total, previous_total: previousTotal });
-  }
-
-  const rawServiceAccount = Deno.env.get("FCM_SERVICE_ACCOUNT");
-  if (!rawServiceAccount) {
-    return json({
-      status: "fcm_not_configured",
-      total,
-      previous_total: previousTotal,
-    });
-  }
-
-  let serviceAccount: ServiceAccount;
-  try {
-    serviceAccount = JSON.parse(rawServiceAccount);
-  } catch (_) {
-    return json({ error: "FCM_SERVICE_ACCOUNT bukan JSON valid." }, 500);
-  }
-
-  const accessToken = await getAccessToken(serviceAccount);
-  const title = "Pengeluaran bulan ini naik";
-  const message =
-    `Pengeluaran ${formatMonth(month)} sudah ${rupiah(total)}, lebih tinggi ` +
-    `dari ${formatMonth(previous)} (${rupiah(previousTotal)}).`;
-
-  const invalidTokens: string[] = [];
-  let sent = 0;
-  const failures: string[] = [];
-
-  for (const token of tokens) {
-    try {
-      const result = await sendToToken(
-        accessToken,
-        serviceAccount.project_id,
-        token,
-        title,
-        message,
-        { month, kind: "threshold" },
-      );
-      if (result.ok) {
-        sent += 1;
-      } else {
-        failures.push(result.error);
-        if (result.invalid) invalidTokens.push(token);
+  const fcmTokens: string[] = [];
+  const webSubscriptions: Array<{
+    token: string;
+    subscription: WebPushSubscription;
+  }> = [];
+  for (const device of devices ?? []) {
+    const token = typeof device.fcm_token === "string" ? device.fcm_token : "";
+    if (!token) continue;
+    if (device.platform === "web" || token.startsWith(WEB_PUSH_PREFIX)) {
+      const subscription = parseWebPushToken(token);
+      if (subscription) {
+        webSubscriptions.push({ token, subscription });
       }
-    } catch (error) {
-      failures.push(String(error));
+    } else {
+      fcmTokens.push(token);
     }
   }
 
-  if (invalidTokens.length > 0) {
-    await admin.from("devices").delete().in("fcm_token", invalidTokens);
+  if (fcmTokens.length === 0 && webSubscriptions.length === 0) {
+    return json({
+      status: "no_device",
+      total,
+      previous_total: previousTotal,
+      budget,
+    });
   }
 
-  if (sent > 0) {
+  let fcmAccessToken: string | null = null;
+  let fcmProjectId: string | null = null;
+  let fcmConfigError: string | null = null;
+  if (fcmTokens.length > 0) {
+    const rawServiceAccount = Deno.env.get("FCM_SERVICE_ACCOUNT");
+    if (!rawServiceAccount) {
+      fcmConfigError = "FCM_SERVICE_ACCOUNT belum diatur.";
+    } else {
+      try {
+        const serviceAccount = JSON.parse(rawServiceAccount) as ServiceAccount;
+        fcmProjectId = serviceAccount.project_id;
+        fcmAccessToken = await getAccessToken(serviceAccount);
+      } catch (error) {
+        fcmConfigError = `Konfigurasi FCM gagal: ${String(error)}`;
+      }
+    }
+  }
+
+  const vapidPublicKey = Deno.env.get("VAPID_PUBLIC_KEY") ?? "";
+  const vapidPrivateKey = Deno.env.get("VAPID_PRIVATE_KEY") ?? "";
+  const vapidSubject = Deno.env.get("VAPID_SUBJECT") ?? DEFAULT_VAPID_SUBJECT;
+  const vapid: VapidConfig | null = vapidPublicKey && vapidPrivateKey
+    ? {
+      publicKey: vapidPublicKey,
+      privateKey: vapidPrivateKey,
+      subject: vapidSubject,
+    }
+    : null;
+
+  const invalidFcmTokens = new Set<string>();
+  const invalidWebTokens = new Set<string>();
+  const failures: string[] = [];
+  const sentMessages: NotificationMessage[] = [];
+  let sentFcm = 0;
+  let sentWeb = 0;
+
+  for (const message of pending) {
+    let messageSent = 0;
+
+    if (fcmTokens.length > 0) {
+      if (fcmAccessToken && fcmProjectId) {
+        for (const token of fcmTokens) {
+          try {
+            const result = await sendToToken(
+              fcmAccessToken,
+              fcmProjectId,
+              token,
+              message.title,
+              message.body,
+              message.data,
+            );
+            if (result.ok) {
+              sentFcm += 1;
+              messageSent += 1;
+            } else {
+              failures.push(result.error);
+              if (result.invalid) invalidFcmTokens.add(token);
+            }
+          } catch (error) {
+            failures.push(String(error));
+          }
+        }
+      } else if (fcmConfigError) {
+        failures.push(fcmConfigError);
+      }
+    }
+
+    if (webSubscriptions.length > 0) {
+      if (!vapid) {
+        failures.push("VAPID_PUBLIC_KEY/VAPID_PRIVATE_KEY belum diatur.");
+      } else {
+        for (const item of webSubscriptions) {
+          const result = await sendWebPush(item.subscription, message, vapid);
+          if (result.ok) {
+            sentWeb += 1;
+            messageSent += 1;
+          } else {
+            failures.push(result.error);
+            if (result.invalid) invalidWebTokens.add(item.token);
+          }
+        }
+      }
+    }
+
+    if (messageSent > 0) sentMessages.push(message);
+  }
+
+  if (invalidFcmTokens.size > 0) {
+    await admin.from("devices").delete().in("fcm_token", [...invalidFcmTokens]);
+  }
+  if (invalidWebTokens.size > 0) {
+    await admin.from("devices").delete().in("fcm_token", [...invalidWebTokens]);
+  }
+
+  if (sentMessages.length > 0) {
     await admin.from("notification_log").upsert(
-      {
+      sentMessages.map((message) => ({
         user_id: userId,
         month,
-        kind: "threshold",
-        total,
-        previous_total: previousTotal,
-      },
+        kind: message.kind,
+        total: message.total,
+        previous_total: message.previousTotal,
+      })),
       { onConflict: "user_id,month,kind", ignoreDuplicates: true },
     );
   }
 
   return json({
-    status: sent > 0 ? "sent" : "failed",
-    sent,
+    status: sentMessages.length > 0 ? "sent" : "failed",
+    sent: sentFcm + sentWeb,
+    sent_fcm: sentFcm,
+    sent_web: sentWeb,
+    kinds: sentMessages.map((message) => message.kind),
     failed: failures.length,
     failures,
     total,
     previous_total: previousTotal,
+    budget,
   });
 });

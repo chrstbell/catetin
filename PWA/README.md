@@ -2,7 +2,7 @@
 
 Versi web/PWA dari aplikasi Flutter Android **Catetin** (`tracking bulanan`), supaya bisa dipakai di iPhone/iPad (lewat **Add to Home Screen** di Safari), Android, maupun browser desktop tanpa perlu akun Apple Developer.
 
-Seluruh kode versi web ada di folder **`PWA/`** ini dan berdiri sendiri (punya `pubspec.yaml`, `lib/`, `web/`, `test/`, `assets/` sendiri). Aplikasi Android di folder root repo **tidak diubah** dan tidak terpengaruh oleh perubahan di sini.
+Seluruh kode versi web ada di folder **`PWA/`** ini dan berdiri sendiri (punya `pubspec.yaml`, `lib/`, `web/`, `test/`, `assets/` sendiri). Aplikasi Android di folder root repo terpisah dan hanya ikut menikmati perubahan backend/fitur catatan rilis yang diminta; perubahan khusus web tidak mengubah perilaku aplikasi Android.
 
 Alamat GitHub Pages (setelah workflow berjalan):
 
@@ -26,8 +26,8 @@ Sama seperti aplikasi Android:
 Yang berbeda dari aplikasi Android (karena memang tidak ada di web):
 
 - **Widget homescreen** → diganti menu **Pasang ke layar utama**
-- **Pembaruan APK & info penyimpanan APK** → tidak ada; versi web selalu memakai berkas terbaru saat online (menu Lainnya → Pembaruan punya tombol "Periksa sekarang" yang memuat ulang aplikasi)
-- **Notifikasi push web** → ditunda/menyusul. Di menu Lainnya, sakelar Notifikasi ditandai "Menyusul untuk versi web."
+- **Pembaruan otomatis** → tidak ada tombol "Periksa sekarang"; versi web selalu memakai berkas terbaru saat dibuka (service worker mengambil berkas inti dari jaringan lebih dulu)
+- **Notifikasi push web** → aktif lewat Web Push (service worker + VAPID): kabar saat pengeluaran bulan ini melewati bulan lalu, dan pengingat saat budget bulanan hampir habis (mulai 80%) lengkap dengan sisa rupiahnya. Aktifkan di **Lainnya → Notifikasi**; di iPhone perlu dipasang ke layar utama dulu dan memberi izin notifikasi.
 
 ---
 
@@ -99,6 +99,31 @@ Workflow ada di `.github/workflows/web.yml` (di root repo, karena GitHub Actions
 
 ---
 
+## Setup notifikasi Web Push (PWA)
+
+Edge Function `notify-threshold` mengirim dua jenis notifikasi ke perangkat Android (FCM) dan web/PWA (Web Push):
+
+1. **Pengeluaran bulan ini naik** — total pengeluaran bulan berjalan melewati total bulan sebelumnya.
+2. **Budget bulan ini hampir habis** — pengeluaran mencapai 80% dari **batas pengeluaran bulanan** di menu Target & budget, lengkap dengan sisa rupiahnya. Jika sudah melewati 100%, judulnya menjadi "Budget bulan ini terlewati".
+
+Masing-masing dikirim sekali per bulan per akun.
+
+Web Push membutuhkan tiga secret di Edge Function (kunci publik sudah tertanam di `lib/core/env.dart`; kunci privat **jangan** di-commit):
+
+```bash
+supabase login
+supabase link --project-ref <project-ref>
+supabase secrets set \
+  VAPID_PUBLIC_KEY="BJpO7ogp6RqdYwLq54juoXcoOKvtb9CadONVbxtVhISD276tCj9Ym5ivZ17_4_gzL-g9Rjp-19G4ookVCcx4DKA" \
+  VAPID_PRIVATE_KEY="<kunci privat VAPID proyek>" \
+  VAPID_SUBJECT="https://github.com/chrstbell/catetin"
+supabase functions deploy notify-threshold
+```
+
+Subscription browser disimpan di tabel `devices` yang sudah ada (`platform = 'web'`), jadi tidak perlu migrasi SQL baru. Setelah deploy, buka Catetin → **Lainnya → Notifikasi**, aktifkan sakelarnya, dan izinkan notifikasi. Di iPhone/iPad, pasang dulu ke layar utama lewat Safari (iOS 16.4+), lalu aktifkan dari menu yang sama.
+
+---
+
 ## Build & uji lokal
 
 Prasyarat: Flutter SDK (versi yang dipakai proyek: `3.47.5`, channel stable).
@@ -133,22 +158,23 @@ Catatan pengujian lokal:
 
 ## Cara kerja singkat versi web
 
-- **Entry point**: `lib/main.dart`. Inisialisasi Firebase/notifikasi lokal dilewati di web (`kIsWeb`).
+- **Entry point**: `lib/main.dart`. Inisialisasi Firebase/notifikasi lokal dilewati di web (`kIsWeb`); notifikasi web memakai Web Push.
 - **Tema & layout**: `lib/app.dart` membatasi lebar konten maksimal 560dp di tengah saat dibuka di layar lebar, supaya proporsinya tetap seperti aplikasi ponsel.
 - **Login Google**: `lib/features/auth/login_screen.dart` + `lib/data/repositories/auth_repository.dart`. Hanya tampil di web (`kIsWeb`) dan hanya jika `/auth/v1/settings` Supabase menunjukkan provider `google` aktif. Redirect OAuth memakai `${Uri.base.origin}${Uri.base.path}` supaya kembali ke `/catetin/` dengan benar.
 - **Pemisahan kode Android vs web**:
   - `lib/core/update_service.dart` → `update_service_io.dart` (Android) / `update_service_stub.dart` (web)
   - `lib/core/storage_info.dart` → `storage_service_io.dart` / `storage_service_stub.dart`
   - `lib/data/local/widget_service.dart` → `widget_service_io.dart` / `widget_service_stub.dart`
-  - `lib/data/notifications/push_service.dart` → `push_service_io.dart` / `push_service_stub.dart`
+  - `lib/data/notifications/push_service.dart` → `push_service_io.dart` (Android) / `push_service_web.dart` (web)
   - `lib/core/pwa_service.dart` → `pwa_service_stub.dart` (Android) / `pwa_service_web.dart` (web, jembatan ke `window.catetinPwa` di `web/index.html`)
   - Plugin Android-only (`home_widget`, `dart:io`, dsb.) tidak pernah di-import di build web.
 - **PWA**:
-  - `web/index.html`: meta iOS, `theme-color` terang/gelap, splash screen, helper `window.catetinPwa` (install prompt, standalone, reload), dan registrasi service worker.
+  - `web/index.html`: meta iOS, `theme-color` terang/gelap, splash screen, helper `window.catetinPwa` (install prompt, standalone, reload), `push_bridge.js` (berlangganan Web Push), dan registrasi service worker.
   - `web/manifest.json`: nama, ikon 192/512 + maskable, mode standalone, orientasi portrait.
-  - `web/sw.js`: service worker. Cache berisi shell aplikasi + font + CanvasKit (varian sesuai browser), berkas inti diambil network-first supaya pembaruan cepat terlihat, aset lain cache-first. Nama cache memakai `BUILD_ID` yang diisi SHA commit saat deploy, jadi rilis baru tidak memakai cache lama.
+  - `web/sw.js`: service worker. Cache berisi shell aplikasi + font + CanvasKit (varian sesuai browser), berkas inti diambil network-first supaya pembaruan cepat terlihat, aset lain cache-first. Nama cache memakai `BUILD_ID` yang diisi SHA commit saat deploy, jadi rilis baru tidak memakai cache lama. Juga menangani event `push` dan klik notifikasi.
   - `web/flutter_bootstrap.js`: memuat aplikasi tanpa service worker bawaan Flutter (supaya tidak bentrok dengan `sw.js`).
   - Build memakai `--no-web-resources-cdn` agar CanvasKit & resource disajikan dari origin sendiri, sehingga bisa di-cache untuk mode offline.
+  - **Catatan rilis**: `lib/core/changelog.dart` menampilkan 3 versi terbaru secara default; versi lain bisa ditampilkan/disembunyikan lewat tombol di halaman Pembaruan.
 
 ### Memelihara salinan web
 
@@ -158,7 +184,7 @@ Karena folder ini salinan mandiri dari kode aplikasi, jika suatu saat fitur apli
 
 ## Batasan saat ini
 
-- Notifikasi push web belum diaktifkan (menyunggu; sudah disiapkan stub `push_service_stub.dart`).
+- Notifikasi Web Push butuh setup secret VAPID & deploy ulang Edge Function `notify-threshold` sekali (lihat bagian Setup notifikasi Web Push); di iPhone/iPad Web Push butuh iOS 16.4+ dan PWA yang sudah dipasang ke layar utama.
 - Widget homescreen Android tidak tersedia di web.
 - Pemasangan di iOS harus manual lewat Safari (Share → Add to Home Screen); tidak ada dialog instalasi otomatis seperti Android/Chrome.
 - Mode offline membutuhkan satu kali kunjungan online agar service worker selesai memasang cache, dan data transaksi tetap membutuhkan koneksi ke Supabase.

@@ -29,8 +29,8 @@ Future<void> main() async {
     return;
   }
 
-  // Push FCM + notifikasi lokal hanya untuk aplikasi native. Di web
-  // notifikasi belum diaktifkan (PushService versi web tidak melakukan apa-apa).
+  // Push FCM + notifikasi lokal hanya untuk aplikasi native. Di web/PWA
+  // notifikasi memakai Web Push lewat service worker (push_service_web.dart).
   if (!kIsWeb) {
     try {
       await Firebase.initializeApp();

@@ -14,6 +14,16 @@ class ReleaseNote {
 /// Urut dari versi terbaru. Perbarui daftar ini setiap kali versi naik.
 const List<ReleaseNote> appReleaseNotes = [
   ReleaseNote(
+    version: '1.7.0 (PWA)',
+    date: '17 Desember 2026',
+    items: [
+      'Versi web Catetin hadir dengan notifikasi push: kabar saat pengeluaran bulan ini naik dari bulan lalu, dan pengingat saat budget hampir habis beserta sisa rupiahnya.',
+      'Bisa dipasang ke layar utama iPhone/iPad lewat Safari dan Android lewat Chrome/Edge, lalu dipakai layar penuh seperti aplikasi.',
+      'Tetap bisa dibuka saat offline dan otomatis memakai versi terbaru setiap kali dibuka.',
+      'Catatan rilis kini menampilkan 3 versi terbaru; versi lainnya bisa disembunyikan atau ditampilkan lewat satu tombol.',
+    ],
+  ),
+  ReleaseNote(
     version: '1.6.1',
     date: '11 Desember 2026',
     items: [

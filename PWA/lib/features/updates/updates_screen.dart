@@ -6,20 +6,30 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../core/app_theme.dart';
 import '../../core/changelog.dart';
-import '../../core/update_service.dart';
 import '../../providers/app_providers.dart';
-import '../../shared/widgets/update_prompt.dart';
 
-/// Halaman pembaruan: opsi pemeriksaan otomatis, tombol periksa manual,
-/// dan catatan rilis tiap versi.
-class UpdatesScreen extends ConsumerWidget {
+/// Halaman pembaruan: opsi pemeriksaan otomatis (versi web selalu otomatis
+/// memakai berkas terbaru) dan catatan rilis tiap versi.
+class UpdatesScreen extends ConsumerStatefulWidget {
   const UpdatesScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<UpdatesScreen> createState() => _UpdatesScreenState();
+}
+
+class _UpdatesScreenState extends ConsumerState<UpdatesScreen> {
+  static const int _visibleReleaseCount = 3;
+  bool _showAllReleases = false;
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final autoCheck = ref.watch(autoUpdateCheckProvider);
     final notify = ref.watch(updateNotifyProvider);
+    final visibleNotes = _showAllReleases
+        ? appReleaseNotes
+        : appReleaseNotes.take(_visibleReleaseCount).toList();
+    final hiddenCount = appReleaseNotes.length - visibleNotes.length;
 
     return Scaffold(
       body: SafeArea(
@@ -83,10 +93,9 @@ class UpdatesScreen extends ConsumerWidget {
                         'Cek versi baru setiap aplikasi dibuka.',
                       ),
                       value: autoCheck,
-                      onChanged: (value) =>
-                          ref.read(autoUpdateCheckProvider.notifier).setEnabled(
-                            value,
-                          ),
+                      onChanged: (value) => ref
+                          .read(autoUpdateCheckProvider.notifier)
+                          .setEnabled(value),
                     ),
                     const Divider(height: 1, indent: 68),
                     SwitchListTile(
@@ -100,38 +109,39 @@ class UpdatesScreen extends ConsumerWidget {
                         'Tampilkan pemberitahuan begitu pembaruan tersedia.',
                       ),
                       value: notify,
-                      onChanged: (value) =>
-                          ref.read(updateNotifyProvider.notifier).setEnabled(
-                            value,
-                          ),
+                      onChanged: (value) => ref
+                          .read(updateNotifyProvider.notifier)
+                          .setEnabled(value),
                     ),
                   ],
-                  const Divider(height: 1, indent: 68),
-                  ListTile(
-                    leading: const _TileIcon(
-                      icon: Icons.system_update_alt_rounded,
-                      background: AppPalette.mintSoft,
-                      foreground: AppPalette.mintInk,
-                    ),
-                    title: const Text('Periksa sekarang'),
-                    subtitle: Text(
-                      kIsWeb
-                          ? 'Muat ulang untuk mengambil versi terbaru.'
-                          : UpdateService.enabled
-                          ? 'Cek manual ke server rilis.'
-                          : 'Server rilis belum dihubungkan di build ini.',
-                    ),
-                    trailing: const Icon(Icons.refresh_rounded),
-                    onTap: () => checkForUpdatesManually(context),
-                  ),
                 ],
               ),
             ),
             const SizedBox(height: 22),
             const _SectionLabel('Catatan rilis'),
-            for (final note in appReleaseNotes) ...[
+            for (final note in visibleNotes) ...[
               _ReleaseCard(note: note),
               const SizedBox(height: 10),
+            ],
+            if (appReleaseNotes.length > _visibleReleaseCount) ...[
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () =>
+                      setState(() => _showAllReleases = !_showAllReleases),
+                  icon: Icon(
+                    _showAllReleases
+                        ? Icons.expand_less_rounded
+                        : Icons.expand_more_rounded,
+                  ),
+                  label: Text(
+                    _showAllReleases
+                        ? 'Sembunyikan catatan rilis lainnya'
+                        : 'Tampilkan $hiddenCount catatan rilis lainnya',
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
             ],
             const SizedBox(height: 6),
             FutureBuilder<PackageInfo>(

@@ -18,6 +18,15 @@ class Env {
     defaultValue: 6,
   );
 
+  /// Kunci publik VAPID untuk Web Push (pasangan kuncinya disimpan sebagai
+  /// secret `VAPID_PRIVATE_KEY` di Supabase Edge Function). Kunci publik aman
+  /// ditulis di sini; bisa ditimpa lewat
+  /// `--dart-define=VAPID_PUBLIC_KEY=...` saat build.
+  static const String vapidPublicKey = String.fromEnvironment(
+    'VAPID_PUBLIC_KEY',
+    defaultValue: 'BJpO7ogp6RqdYwLq54juoXcoOKvtb9CadONVbxtVhISD276tCj9Ym5ivZ17_4_gzL-g9Rjp-19G4ookVCcx4DKA',
+  );
+
   static bool get isConfigured =>
       supabaseUrl.trim().isNotEmpty && supabaseAnonKey.trim().isNotEmpty;
 }

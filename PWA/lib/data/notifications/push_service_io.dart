@@ -27,6 +27,10 @@ class PushService {
 
   static bool get isEnabled => _enabled;
 
+  static bool get available => firebaseReady;
+
+  static String get lastError => '';
+
   static Future<void> initLocalNotifications() async {
     try {
       const settings = InitializationSettings(

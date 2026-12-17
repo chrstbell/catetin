@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/month_utils.dart';
@@ -25,7 +27,20 @@ class GoalRepository {
         .upsert(goal.toUpsertMap(), onConflict: 'user_id,month')
         .select()
         .single();
+    // Cek notifikasi budget kalau pengeluaran bulan ini sudah mendekati batas.
+    unawaited(_notifyAfterGoal(goal.month));
     return MonthlyGoal.fromMap(row);
+  }
+
+  Future<void> _notifyAfterGoal(DateTime month) async {
+    try {
+      await _client.functions.invoke(
+        'notify-threshold',
+        body: {'month': dbMonth(month)},
+      );
+    } catch (_) {
+      // Edge Function opsional; simpan target tetap berhasil.
+    }
   }
 
   Future<List<CategoryBudget>> fetchBudgets(DateTime month) async {
