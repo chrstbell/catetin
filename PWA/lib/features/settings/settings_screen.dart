@@ -95,53 +95,40 @@ class SettingsScreen extends ConsumerWidget {
                     onTap: () => _pickTheme(context, ref, themeMode),
                   ),
                   const Divider(height: 1, indent: 68),
-                  if (kIsWeb)
-                    const SwitchListTile(
-                      secondary: _TileIcon(
-                        icon: Icons.notifications_active_rounded,
-                        background: AppPalette.lemonSoft,
-                        foreground: AppPalette.lemonInk,
-                      ),
-                      title: Text('Notifikasi'),
-                      subtitle: Text('Menyusul untuk versi web.'),
-                      value: false,
-                      onChanged: null,
-                    )
-                  else
-                    SwitchListTile(
-                      secondary: const _TileIcon(
-                        icon: Icons.notifications_active_rounded,
-                        background: AppPalette.lemonSoft,
-                        foreground: AppPalette.lemonInk,
-                      ),
-                      title: const Text('Notifikasi'),
-                      subtitle: Text(
-                        kIsWeb
-                            ? (pushAvailable
-                                  ? 'Kabar saat pengeluaran naik & budget hampir habis.'
-                                  : 'Belum didukung di browser ini. Di iPhone, pasang dulu ke layar utama.')
-                            : (PushService.firebaseReady
-                                  ? 'Pengingat saat pengeluaran melewati batas atau budget hampir habis.'
-                                  : 'Belum aktif. Pasang google-services.json saat build.'),
-                      ),
-                      value: pushEnabled && pushAvailable,
-                      onChanged: pushAvailable
-                          ? (value) async {
-                              final messenger = ScaffoldMessenger.of(context);
-                              final ok = await ref
-                                  .read(pushEnabledProvider.notifier)
-                                  .setEnabled(value);
-                              if (!ok && value) {
-                                final message = PushService.lastError.isNotEmpty
-                                    ? PushService.lastError
-                                    : 'Notifikasi belum bisa diaktifkan.';
-                                messenger.showSnackBar(
-                                  SnackBar(content: Text(message)),
-                                );
-                              }
-                            }
-                          : null,
+                  SwitchListTile(
+                    secondary: const _TileIcon(
+                      icon: Icons.notifications_active_rounded,
+                      background: AppPalette.lemonSoft,
+                      foreground: AppPalette.lemonInk,
                     ),
+                    title: const Text('Notifikasi'),
+                    subtitle: Text(
+                      kIsWeb
+                          ? (pushAvailable
+                                ? 'Kabar saat pengeluaran naik & budget hampir habis.'
+                                : 'Belum didukung di browser ini. Di iPhone, pasang dulu ke layar utama.')
+                          : (PushService.firebaseReady
+                                ? 'Pengingat saat pengeluaran melewati batas atau budget hampir habis.'
+                                : 'Belum aktif. Pasang google-services.json saat build.'),
+                    ),
+                    value: pushEnabled && pushAvailable,
+                    onChanged: pushAvailable
+                        ? (value) async {
+                            final messenger = ScaffoldMessenger.of(context);
+                            final ok = await ref
+                                .read(pushEnabledProvider.notifier)
+                                .setEnabled(value);
+                            if (!ok && value) {
+                              final message = PushService.lastError.isNotEmpty
+                                  ? PushService.lastError
+                                  : 'Notifikasi belum bisa diaktifkan.';
+                              messenger.showSnackBar(
+                                SnackBar(content: Text(message)),
+                              );
+                            }
+                          }
+                        : null,
+                  ),
                   const Divider(height: 1, indent: 68),
                   if (kIsWeb)
                     ListTile(
