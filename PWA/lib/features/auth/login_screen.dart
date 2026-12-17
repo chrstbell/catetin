@@ -295,7 +295,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 _MessageBox(
                                   message: _error!,
                                   color: AppPalette.dangerSoft,
-                                  textColor: theme.colorScheme.onErrorContainer,
+                                  // Kotak peringatan selalu pink terang, jadi
+                                  // teksnya pakai merah tua tetap (bukan
+                                  // onErrorContainer mode gelap yang ikut terang).
+                                  textColor: AppPalette.dangerInk,
                                   icon: Icons.error_outline_rounded,
                                 ),
                               ],

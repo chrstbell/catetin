@@ -421,7 +421,7 @@ class _ErrorCard extends StatelessWidget {
               child: Icon(
                 Icons.cloud_off_rounded,
                 size: 26,
-                color: theme.colorScheme.error,
+                color: AppPalette.dangerInk,
               ),
             ),
             const SizedBox(height: 12),

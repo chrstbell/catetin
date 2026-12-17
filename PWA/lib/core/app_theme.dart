@@ -44,6 +44,7 @@ class AppPalette {
   static const Color green = Color(0xFF1F9D6B);
   static const Color danger = Color(0xFFE5484D);
   static const Color dangerSoft = Color(0xFFFFE4E4);
+  static const Color dangerInk = Color(0xFF8A1F23);
 
   // Mode gelap: biru malam yang tetap lembut, bukan hitam pekat.
   static const Color darkBackground = Color(0xFF0B1020);
@@ -178,7 +179,7 @@ class AppTheme {
     error: AppPalette.danger,
     onError: Colors.white,
     errorContainer: AppPalette.dangerSoft,
-    onErrorContainer: Color(0xFF8A1F23),
+    onErrorContainer: AppPalette.dangerInk,
     surface: AppPalette.card,
     onSurface: AppPalette.navy,
     onSurfaceVariant: AppPalette.navySoft,
